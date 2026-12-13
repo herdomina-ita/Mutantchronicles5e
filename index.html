@@ -39,7 +39,13 @@
       gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .brand h1 {
       margin: 0;
@@ -48,10 +54,24 @@
       text-transform: uppercase;
       color: var(--gold);
     }
-    .brand span {
+    .brand span.sub {
       font-size: 0.78rem;
       color: var(--muted);
       text-transform: uppercase;
+      display: block;
+    }
+    .rev-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(11, 13, 16, 0.85);
+      border: 1px solid var(--gold);
+      color: #fde047;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
     }
     .top-actions {
       display: flex;
@@ -108,7 +128,7 @@
 
     /* PREFAZIONE FULLSCREEN */
     .intro-wrap {
-      max-width: 820px;
+      max-width: 860px;
       margin: 34px auto;
       padding: 0 18px;
     }
@@ -116,7 +136,7 @@
       position: relative;
       background: #10141b;
       border: 1px solid var(--brass-dim);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 16px 40px rgba(0,0,0,0.6);
     }
@@ -125,15 +145,15 @@
       inset: 0;
       background-size: cover;
       background-position: center;
-      opacity: 0.22;
-      filter: contrast(1.1) grayscale(25%);
+      opacity: 0.24;
+      filter: contrast(1.1) grayscale(20%);
       pointer-events: none;
     }
     .intro-content {
       position: relative;
       z-index: 2;
       padding: 32px 28px;
-      background: linear-gradient(180deg, rgba(11,13,16,0.55) 0%, rgba(11,13,16,0.92) 100%);
+      background: linear-gradient(180deg, rgba(11,13,16,0.5) 0%, rgba(11,13,16,0.92) 100%);
     }
     .intro-kicker {
       font-size: 0.78rem;
@@ -144,7 +164,7 @@
       margin-bottom: 6px;
     }
     .intro-title {
-      font-size: 1.8rem;
+      font-size: 1.9rem;
       color: var(--gold);
       margin: 0 0 18px;
       letter-spacing: 1px;
@@ -165,7 +185,7 @@
 
     /* WIZARD CREAZIONE PERSONAGGIO */
     .wizard-wrap {
-      max-width: 860px;
+      max-width: 1020px;
       margin: 26px auto;
       padding: 0 18px;
     }
@@ -173,10 +193,10 @@
       position: relative;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.5);
-      min-height: 460px;
+      box-shadow: 0 16px 42px rgba(0,0,0,0.55);
+      min-height: 520px;
     }
     .wizard-bg-layer {
       position: absolute;
@@ -195,22 +215,15 @@
       height: 100%;
       object-fit: cover;
       object-position: center 20%;
-      opacity: 0.28;
+      opacity: 0.22;
       filter: contrast(1.08);
-      transition: opacity 0.35s ease;
-    }
-    .wizard-bg-svg {
-      width: 360px;
-      height: 360px;
-      opacity: 0.14;
-      transition: transform 0.35s ease, opacity 0.35s ease;
     }
     .wizard-inner {
       position: relative;
       z-index: 2;
       padding: 24px 26px;
-      background: linear-gradient(180deg, rgba(16,20,27,0.72) 0%, rgba(16,20,27,0.94) 100%);
-      min-height: 460px;
+      background: linear-gradient(180deg, rgba(16,20,27,0.72) 0%, rgba(16,20,27,0.95) 100%);
+      min-height: 520px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -230,29 +243,137 @@
     .step-dot.active { background: var(--gold); }
     .step-dot.done { background: var(--brass-dim); }
 
-    .option-grid {
+    /* SPLIT-SCREEN HERO CARD (STILE LUME) PER FAZIONE E CLASSE */
+    .split-hero {
+      position: relative;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin: 12px 0 16px;
+      grid-template-columns: 44% 56%;
+      min-height: 410px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      background: #11151d;
+      margin-top: 8px;
     }
-    .option-card {
-      background: rgba(27, 33, 43, 0.85);
-      border: 1px solid var(--border);
+    @media (max-width: 820px) {
+      .split-hero { grid-template-columns: 1fr; }
+    }
+    .split-visual {
+      position: relative;
+      min-height: 280px;
+      background: #0d1016;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .split-visual img.art-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      filter: contrast(1.06);
+      transition: transform 0.4s ease;
+    }
+    .split-visual .fade-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(17,21,29,0.05) 45%, #11151d 100%);
+      pointer-events: none;
+    }
+    @media (max-width: 820px) {
+      .split-visual .fade-right {
+        background: linear-gradient(180deg, rgba(17,21,29,0.05) 45%, #11151d 100%);
+      }
+    }
+    .split-visual .emblem-overlay {
+      position: relative;
+      z-index: 2;
+      width: 190px;
+      height: 190px;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.85));
+    }
+    .split-visual .rev-corner {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 3;
+    }
+    .split-content {
+      position: relative;
+      z-index: 2;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .split-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .split-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: #f3d27a;
+      margin: 0 0 10px;
+    }
+    .split-desc {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin: 0 0 14px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .info-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(11, 13, 16, 0.75);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      color: #f1f5f9;
+    }
+    .selector-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .selector-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .sel-pill {
+      padding: 7px 12px;
       border-radius: 8px;
-      padding: 11px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: rgba(27, 33, 43, 0.9);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
       cursor: pointer;
       transition: all 0.15s ease;
-      text-align: left;
     }
-    .option-card:hover { border-color: var(--brass); }
-    .option-card.selected {
-      border-color: var(--gold);
-      background: rgba(146, 64, 14, 0.32);
-      box-shadow: 0 0 14px rgba(234, 179, 8, 0.22);
+    .sel-pill:hover { border-color: var(--brass); color: #fff; }
+    .sel-pill.selected {
+      background: linear-gradient(180deg, #ea8c49, #c25e1a);
+      border-color: #fde047;
+      color: #0b0d10;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(234, 140, 73, 0.35);
     }
-    .option-card .opt-title { font-weight: 700; color: #fff; font-size: 0.94rem; }
-    .option-card .opt-sub { font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
 
     .detail-box {
       background: rgba(11, 13, 16, 0.8);
@@ -297,11 +418,7 @@
       font-size: 1.8rem;
       flex-shrink: 0;
     }
-    .avatar-preview img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
     .sheet-avatar {
       width: 58px;
       height: 58px;
@@ -355,13 +472,7 @@
       margin-bottom: 16px;
       background: #0d1016;
     }
-    .scene-banner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 25%;
-      display: block;
-    }
+    .scene-banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
     .banner-overlay {
       position: absolute;
       inset: 0;
@@ -371,20 +482,10 @@
       justify-content: flex-end;
       padding: 14px 16px;
     }
-    .combat-header {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .combat-header { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
     .enemy-portrait {
-      width: 110px;
-      height: 130px;
-      flex-shrink: 0;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 2px solid var(--crimson);
-      background: #0d1016;
+      width: 110px; height: 130px; flex-shrink: 0; border-radius: 8px; overflow: hidden;
+      border: 2px solid var(--crimson); background: #0d1016;
     }
     .enemy-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
     .combat-info { flex: 1; min-width: 0; }
@@ -392,19 +493,8 @@
       .combat-header { flex-direction: column; align-items: stretch; }
       .enemy-portrait { width: 100%; height: 180px; }
     }
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 10px 0;
-    }
-    .stat-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 6px;
-      text-align: center;
-    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 6px; text-align: center; }
     .stat-box .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
     .stat-box .val { font-size: 1.1rem; font-weight: 700; color: #fff; }
     .stat-box .mod { font-size: 0.8rem; color: var(--gold); }
@@ -417,91 +507,35 @@
     .xp-fill { background: linear-gradient(90deg, #b45309, #eab308); }
     .enemy-fill { background: linear-gradient(90deg, #7f1d1d, #dc2626); }
     .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      border: 1px solid var(--brass-dim);
-      background: rgba(217, 119, 6, 0.15);
-      color: var(--gold);
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; border: 1px solid var(--brass-dim); background: rgba(217, 119, 6, 0.15); color: var(--gold);
     }
-    .badge-crimson {
-      border-color: var(--crimson);
-      background: rgba(220, 38, 38, 0.18);
-      color: #fca5a5;
-    }
-    .scene-title {
-      font-size: 1.35rem;
-      color: var(--gold);
-      margin: 6px 0 0;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      text-shadow: 0 2px 8px #000;
-    }
-    .scene-text {
-      font-size: 1.03rem;
-      color: #e2e8f0;
-      white-space: pre-line;
-      margin-bottom: 14px;
-      min-height: 90px;
-    }
+    .badge-crimson { border-color: var(--crimson); background: rgba(220, 38, 38, 0.18); color: #fca5a5; }
+    .scene-title { font-size: 1.35rem; color: var(--gold); margin: 6px 0 0; text-transform: uppercase; letter-spacing: 0.8px; text-shadow: 0 2px 8px #000; }
+    .scene-text { font-size: 1.03rem; color: #e2e8f0; white-space: pre-line; margin-bottom: 14px; min-height: 90px; }
     .choices { display: flex; flex-direction: column; gap: 10px; }
     .choice-btn {
-      text-align: left;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+      text-align: left; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--panel-2); border: 1px solid var(--border);
     }
     .choice-btn:hover:not(:disabled) { border-color: var(--brass); transform: translateX(3px); }
     .dice-box {
-      background: #0d1016;
-      border: 1px solid var(--brass-dim);
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.86rem;
-      max-height: 200px;
-      overflow-y: auto;
+      background: #0d1016; border: 1px solid var(--brass-dim); border-radius: 8px; padding: 12px;
+      margin-top: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; max-height: 200px; overflow-y: auto;
     }
     .log-entry { padding: 4px 0; border-bottom: 1px dashed #222936; }
     .log-crit { color: var(--gold); font-weight: 700; }
     .log-fail { color: #f87171; font-weight: 700; }
     .log-ok { color: #4ade80; }
     .combat-box {
-      background: linear-gradient(180deg, #1b1114, #14181f);
-      border: 1px solid var(--crimson);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 16px;
+      background: linear-gradient(180deg, #1b1114, #14181f); border: 1px solid var(--crimson);
+      border-radius: 10px; padding: 14px; margin-bottom: 16px;
     }
-    .combat-actions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-    }
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-    }
+    .combat-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
     input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 10px 12px;
-      background: #0d1016;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.96rem;
+      width: 100%; padding: 10px 12px; background: #0d1016; color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; font-size: 0.96rem;
     }
     .inv-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .inv-item { background: var(--panel-2); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 0.8rem; }
@@ -513,8 +547,11 @@
 
 <header>
   <div class="brand">
-    <h1>Mutant Chronicles 5E</h1>
-    <span>Cronache di Luna City — GDR in Solitaria</span>
+    <span id="revBadge" class="rev-pill">Revisione 6</span>
+    <div>
+      <h1>Mutant Chronicles 5E</h1>
+      <span class="sub">Cronache di Luna City — GDR in Solitaria</span>
+    </div>
   </div>
   <div class="top-actions">
     <span id="cloudStatus" class="status-dot">Salvataggio: Locale</span>
@@ -572,22 +609,41 @@
           </div>
         </div>
 
-        <!-- STEP 2: FAZIONE -->
+        <!-- STEP 2: FAZIONE (STILE SPLIT-HERO COME LUME) -->
         <div id="wizStep2" class="hidden">
-          <span class="badge">Passo 2 di 5 — Fazione & Origini</span>
-          <h2 style="margin:10px 0 6px; color:var(--gold); text-transform:uppercase;">Scegli la tua Fazione</h2>
-          <p style="color:var(--muted); margin-top:0;">Ogni Megacorporazione o Ordine plasma il tuo addestramento e concede bonus e abilità uniche.</p>
-          <div class="option-grid" id="factionGrid"></div>
-          <div class="detail-box" id="factionDetail"></div>
+          <div class="split-hero">
+            <div class="split-visual" id="factionVisual">
+              <img class="art-bg" id="factionBgImg" src="" alt="Fazione" referrerpolicy="no-referrer" />
+              <div class="emblem-overlay" id="factionEmblem"></div>
+              <div class="fade-right"></div>
+            </div>
+            <div class="split-content">
+              <div class="split-kicker">PASSO 2 DI 5 • MEGACORPORAZIONI & ORDINI</div>
+              <h2 class="split-title" id="facTitle">Capitol</h2>
+              <p class="split-desc" id="facDesc"></p>
+              <div class="pill-row" id="facPills"></div>
+              <div class="selector-label">Seleziona la tua Fazione:</div>
+              <div class="selector-pills" id="factionGrid"></div>
+            </div>
+          </div>
         </div>
 
-        <!-- STEP 3: CLASSE (CARRIERA ICONICA) -->
+        <!-- STEP 3: CLASSE (STILE SPLIT-HERO COME LUME) -->
         <div id="wizStep3" class="hidden">
-          <span class="badge">Passo 3 di 5 — Classe (Carriera Iconica)</span>
-          <h2 style="margin:10px 0 6px; color:var(--gold); text-transform:uppercase;">Scegli la tua Classe</h2>
-          <p style="color:var(--muted); margin-top:0;">Seleziona il tuo ruolo sul campo: determina Dadi Vita, Arma d'ordinanza, Armatura e Abilità Speciali 5e.</p>
-          <div class="option-grid" id="careerGrid"></div>
-          <div class="detail-box" id="careerDetail"></div>
+          <div class="split-hero">
+            <div class="split-visual">
+              <img class="art-bg" id="careerBgImg" src="" alt="Classe" referrerpolicy="no-referrer" />
+              <div class="fade-right"></div>
+            </div>
+            <div class="split-content">
+              <div class="split-kicker">PASSO 3 DI 5 • CARRIERA ICONICA 5E</div>
+              <h2 class="split-title" id="carTitle">Doomtrooper</h2>
+              <p class="split-desc" id="carDesc"></p>
+              <div class="pill-row" id="carPills"></div>
+              <div class="selector-label">Seleziona la tua Classe:</div>
+              <div class="selector-pills" id="careerGrid"></div>
+            </div>
+          </div>
         </div>
 
         <!-- STEP 4: CARATTERISTICHE -->
@@ -752,6 +808,12 @@
 
 <script type="module">
   // =========================================================================
+  // NUMERO DI REVISIONE (SI AGGIORNA AD OGNI MODIFICA)
+  // =========================================================================
+  const APP_REVISION = 6;
+  document.getElementById('revBadge').textContent = `Revisione ${APP_REVISION}`;
+
+  // =========================================================================
   // 0. ARTWORK PULITI & LOGHI SVG DELLE FAZIONI
   // =========================================================================
   const ART = {
@@ -762,7 +824,6 @@
     necromutant: 'https://static.wikia.nocookie.net/mutantchronicles/images/e/ef/Necromutant-Mutant_Chronicles_001.jpg/revision/latest?cb=20160408171757',
     razide: 'https://cdnb.artstation.com/p/assets/images/images/028/111/003/large/karl-ingvarsson-razid.jpg?1593516529',
     centurion: 'https://static.wikia.nocookie.net/mutantchronicles/images/6/61/Centurion-Mutant_Chronicles_001.jpg/revision/latest?cb=20160408172118',
-    // Classi
     clsSoldier: 'https://cdnb.artstation.com/p/assets/images/images/074/007/197/large/jeran-morales-official-concept-art-soldier-1.jpg?1710986204',
     clsInquisitor: 'https://cdna.artstation.com/p/assets/images/images/079/558/668/large/francis-brunet-false-prophet2-3.jpg?1725258323',
     clsSamurai: 'https://cdnb.artstation.com/p/assets/images/images/024/636/281/large/paul-cheptea-punk3-37.jpg?1583066111',
@@ -770,13 +831,13 @@
   };
 
   const FACTION_SVGS = {
-    capitol: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="100,15 124,72 186,72 136,108 154,168 100,132 46,168 64,108 14,72 76,72" stroke="#3b82f6" stroke-width="6" fill="rgba(59,130,246,0.18)"/><circle cx="100" cy="100" r="88" stroke="#ef4444" stroke-width="4" stroke-dasharray="12 6"/></svg>`,
-    bauhaus: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M100 18 L175 55 V120 C175 158 100 186 100 186 C100 186 25 158 25 120 V55 Z" stroke="#eab308" stroke-width="7" fill="rgba(234,179,8,0.15)"/><path d="M100 45 V155 M58 95 H142" stroke="#eab308" stroke-width="10"/></svg>`,
-    mishima: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="78" stroke="#dc2626" stroke-width="8" fill="rgba(220,38,38,0.15)"/><path d="M45 138 L70 60 L100 108 L130 60 L155 138" stroke="#f87171" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    imperial: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="82" stroke="#9ca3af" stroke-width="6" fill="rgba(156,163,175,0.12)"/><path d="M100 20 V180 M20 100 H180 M42 42 L158 158 M158 42 L42 158" stroke="#ef4444" stroke-width="7"/><circle cx="100" cy="100" r="24" fill="#14181f" stroke="#eab308" stroke-width="6"/></svg>`,
-    cybertronic: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="100,16 172,58 172,142 100,184 28,142 28,58" stroke="#06b6d4" stroke-width="7" fill="rgba(6,182,212,0.14)"/><circle cx="100" cy="100" r="34" stroke="#22d3ee" stroke-width="6"/><path d="M100 16 V66 M100 134 V184 M28 58 L70 82 M130 118 L172 142" stroke="#06b6d4" stroke-width="5"/></svg>`,
-    brotherhood: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M100 16 V184 M52 68 H148" stroke="#eab308" stroke-width="14" stroke-linecap="round"/><circle cx="100" cy="68" r="36" stroke="#fef08a" stroke-width="5" fill="rgba(234,179,8,0.12)"/></svg>`,
-    whitestar: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="100,16 122,74 184,74 134,110 152,172 100,136 48,172 66,110 16,74 78,74" stroke="#e5e7eb" stroke-width="6" fill="rgba(229,231,235,0.18)"/><circle cx="100" cy="100" r="22" stroke="#60a5fa" stroke-width="5"/></svg>`
+    capitol: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="100,15 124,72 186,72 136,108 154,168 100,132 46,168 64,108 14,72 76,72" stroke="#3b82f6" stroke-width="6" fill="rgba(59,130,246,0.22)"/><circle cx="100" cy="100" r="88" stroke="#ef4444" stroke-width="4" stroke-dasharray="12 6"/></svg>`,
+    bauhaus: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M100 18 L175 55 V120 C175 158 100 186 100 186 C100 186 25 158 25 120 V55 Z" stroke="#eab308" stroke-width="7" fill="rgba(234,179,8,0.22)"/><path d="M100 45 V155 M58 95 H142" stroke="#eab308" stroke-width="10"/></svg>`,
+    mishima: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="78" stroke="#dc2626" stroke-width="8" fill="rgba(220,38,38,0.22)"/><path d="M45 138 L70 60 L100 108 L130 60 L155 138" stroke="#f87171" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    imperial: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="82" stroke="#9ca3af" stroke-width="6" fill="rgba(156,163,175,0.2)"/><path d="M100 20 V180 M20 100 H180 M42 42 L158 158 M158 42 L42 158" stroke="#ef4444" stroke-width="7"/><circle cx="100" cy="100" r="24" fill="#14181f" stroke="#eab308" stroke-width="6"/></svg>`,
+    cybertronic: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="100,16 172,58 172,142 100,184 28,142 28,58" stroke="#06b6d4" stroke-width="7" fill="rgba(6,182,212,0.22)"/><circle cx="100" cy="100" r="34" stroke="#22d3ee" stroke-width="6"/><path d="M100 16 V66 M100 134 V184 M28 58 L70 82 M130 118 L172 142" stroke="#06b6d4" stroke-width="5"/></svg>`,
+    brotherhood: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M100 16 V184 M52 68 H148" stroke="#eab308" stroke-width="14" stroke-linecap="round"/><circle cx="100" cy="68" r="36" stroke="#fef08a" stroke-width="5" fill="rgba(234,179,8,0.2)"/></svg>`,
+    whitestar: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="100,16 122,74 184,74 134,110 152,172 100,136 48,172 66,110 16,74 78,74" stroke="#e5e7eb" stroke-width="6" fill="rgba(229,231,235,0.22)"/><circle cx="100" cy="100" r="22" stroke="#60a5fa" stroke-width="5"/></svg>`
   };
 
   const INTRO_STORY = `L'umanità ha abbandonato la Terra morente secoli fa, colonizzando il sistema solare sotto il dominio spietato delle Megacorporazioni.
@@ -791,24 +852,24 @@ Siamo nell'Anno del Cardinale 1291. Su Luna City, la metropoli che avvolge la Lu
   const STAT_KEYS = ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'];
 
   const FACTIONS = {
-    capitol: { name: 'Capitol', subtitle: 'Marte • Iper-Capitalismo', bonus: { COS: 2, CAR: 1 }, trait: 'Spirito Marziano (+1 PF per livello)', skill: 'Persuasione' },
-    bauhaus: { name: 'Bauhaus', subtitle: 'Venere • Ordine e Industria', bonus: { FOR: 2, INT: 1 }, trait: 'Disciplina Industriale (+1 CA con armature)', skill: 'Indagare' },
-    mishima: { name: 'Mishima', subtitle: 'Mercurio • Feudalesimo Tech', bonus: { DES: 2, SAG: 1 }, trait: 'Onore del Bushido (+2 Iniziativa)', skill: 'Furtività' },
-    imperial: { name: 'Imperial', subtitle: 'Fascia Asteroidi • Clan Guerrieri', bonus: { DES: 2, COS: 1 }, trait: 'Sangue dei Clan (Resistenza alla Paura)', skill: 'Sopravvivenza' },
-    cybertronic: { name: 'Cybertronic', subtitle: 'Luna • Cibernetica & IA', bonus: { INT: 2, DES: 1 }, trait: 'Interfaccia Neurale (+2 prove Tecnologia)', skill: 'Arcano/Tech' },
-    brotherhood: { name: 'Fratellanza', subtitle: 'Cattedrali • Custodi dell\'Arte', bonus: { SAG: 2, CAR: 1 }, trait: 'Scudo della Luce (Resiste alla Simmetria Oscura)', skill: 'Religione/Arte' },
-    whitestar: { name: 'Whitestar', subtitle: 'Terra • Figli della Zarina', bonus: { FOR: 2, COS: 1 }, trait: 'Tempra della Madrepatria (+2 PF base)', skill: 'Atletica' }
+    capitol: { name: 'Capitol', subtitle: 'Marte • Iper-Capitalismo', desc: 'La più vasta e audace delle Megacorporazioni. Nata sulle pianure di Marte, premia il coraggio, il carisma e la forza di fuoco.', bonus: { COS: 2, CAR: 1 }, trait: 'Spirito Marziano (+1 PF/liv)', skill: 'Persuasione', bg: ART.battle },
+    bauhaus: { name: 'Bauhaus', subtitle: 'Venere • Ordine e Industria', desc: 'Casate nobiliari, disciplina ferrea e la migliore ingegneria militare del sistema solare. Tutto ha un ordine, e ogni ordine va rispettato.', bonus: { FOR: 2, INT: 1 }, trait: 'Disciplina Industriale (+1 CA)', skill: 'Indagare', bg: ART.battle },
+    mishima: { name: 'Mishima', subtitle: 'Mercurio • Feudalesimo Tech', desc: 'Onore, obbedienza e lame affilate nelle città sotterranee di Mercurio. Maestri di spionaggio industriale e arti marziali.', bonus: { DES: 2, SAG: 1 }, trait: 'Onore del Bushido (+2 Iniziativa)', skill: 'Furtività', bg: ART.clsSamurai },
+    imperial: { name: 'Imperial', subtitle: 'Fascia Asteroidi • Clan Guerrieri', desc: 'Esploratori indomiti e clan guerrieri forgiati nello spazio profondo. Fieri, testardi e primi a sfidare le frontiere proibite.', bonus: { DES: 2, COS: 1 }, trait: 'Sangue dei Clan (Resist. Paura)', skill: 'Sopravvivenza', bg: ART.clsSoldier },
+    cybertronic: { name: 'Cybertronic', subtitle: 'Luna • Cibernetica & IA', desc: 'La corporazione più giovane ed enigmatica. Abbraccia impianti neurali e tecnologia avanzata sfidando apertamente i dogmi della Fratellanza.', bonus: { INT: 2, DES: 1 }, trait: 'Interfaccia Neurale (+2 Tech)', skill: 'Arcano/Tech', bg: ART.clsNoir },
+    brotherhood: { name: 'Fratellanza', subtitle: 'Cattedrali • Custodi dell\'Arte', desc: 'La chiesa militante del Cardinale, unico baluardo spirituale contro la Legione Oscura. I suoi fedeli brandiscono il potere mistico dell\'Arte.', bonus: { SAG: 2, CAR: 1 }, trait: 'Scudo della Luce (-Simmetria)', skill: 'Religione/Arte', bg: ART.clsInquisitor },
+    whitestar: { name: 'Whitestar', subtitle: 'Terra • Figli della Zarina', desc: 'I sopravvissuti rimasti sulla Terra devastata. Temprati dal gelo radioattivo, combattono con ferocia per la Madrepatria.', bonus: { FOR: 2, COS: 1 }, trait: 'Tempra Madrepatria (+2 PF)', skill: 'Atletica', bg: ART.luna }
   };
 
   const CAREERS = {
-    doomtrooper: { name: 'Doomtrooper', hd: 10, ac: 16, weapon: 'Fucile d\'Assalto M50', dmg: '1d10', stat: 'DES', art: 0, special: 'Raffica Pesante (2d8 danni)', desc: 'Élite del Cartello. Alta resistenza e potenza di fuoco.', img: ART.clsSoldier },
-    inquisitor: { name: 'Inquisitore', hd: 8, ac: 15, weapon: 'Pistola Punisher P-60', dmg: '1d8', stat: 'SAG', art: 3, special: 'Fiamma dell\'Esorcismo (2d8 radiosi)', desc: 'Custode dell\'Arte della Fratellanza contro la Legione Oscura.', img: ART.clsInquisitor },
-    bloodberet: { name: 'Blood Beret', hd: 10, ac: 15, weapon: 'Carabina al Plasma Mk.XLIII', dmg: '1d10', stat: 'DES', art: 0, special: 'Tiro Mirato (2d8 plasma)', desc: 'Commando Imperial specializzato in assalti tattici.', img: ART.clsSoldier },
-    shadowwalker: { name: 'Shadow Walker', hd: 8, ac: 14, weapon: 'Katana & Pistola Ronin', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Ombra (2d8 furtivi)', desc: 'Assassino e spia Mishima letale nell\'oscurità.', img: ART.clsSamurai },
-    cyberinfiltrator: { name: 'Cyber-Infiltratore', hd: 8, ac: 15, weapon: 'Pistola P1000 & Lama Mono', dmg: '1d8', stat: 'INT', art: 0, special: 'Sovraccarico Neurale (2d8 elettrici)', desc: 'Agente Cybertronic potenziato da impianti neurali.', img: ART.clsNoir },
-    lunapd: { name: 'Detective Luna PD', hd: 8, ac: 14, weapon: 'Pistola Piranha', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Arresto (2d8 precisione)', desc: 'Investigatore noir dei bassifondi di Luna City.', img: ART.clsNoir },
-    mortificator: { name: 'Mortificator', hd: 8, ac: 15, weapon: 'Spada Mortis', dmg: '1d8', stat: 'DES', art: 2, special: 'Lama del Silenzio (2d8 radiosi)', desc: 'Lama segreta della Fratellanza. Furtività e Arte.', img: ART.clsInquisitor },
-    samurai: { name: 'Samurai Corporativo', hd: 10, ac: 16, weapon: 'Daisho & Fucile Shogun', dmg: '1d10', stat: 'FOR', art: 0, special: 'Fendente d\'Onore (2d8 katana)', desc: 'Guerriero d\'élite Mishima in armatura Sode.', img: ART.clsSamurai }
+    doomtrooper: { name: 'Doomtrooper', hd: 10, ac: 16, weapon: 'Fucile d\'Assalto M50', dmg: '1d10', stat: 'DES', art: 0, special: 'Raffica Pesante (2d8)', desc: 'L\'élite assoluta del Cartello. Addestrato per scendere nelle cittadelle della Legione Oscura e tornare vivo.', img: ART.clsSoldier },
+    inquisitor: { name: 'Inquisitore', hd: 8, ac: 15, weapon: 'Pistola Punisher P-60', dmg: '1d8', stat: 'SAG', art: 3, special: 'Fiamma dell\'Esorcismo (2d8)', desc: 'Cacciatore di eretici armato di fede incrollabile e poteri dell\'Arte capaci di incenerire la Simmetria Oscura.', img: ART.clsInquisitor },
+    bloodberet: { name: 'Blood Beret', hd: 10, ac: 15, weapon: 'Carabina Plasma Mk.XLIII', dmg: '1d10', stat: 'DES', art: 0, special: 'Tiro Mirato (2d8 plasma)', desc: 'Commando d\'assalto Imperial celebre per le operazioni nelle giungle di Venere e nei bassifondi ostili.', img: ART.clsSoldier },
+    shadowwalker: { name: 'Shadow Walker', hd: 8, ac: 14, weapon: 'Katana & Pistola Ronin', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Ombra (2d8)', desc: 'Infiltratore e assassino silenzioso. Colpisce prima che il bersaglio si accorga della sua presenza.', img: ART.clsSamurai },
+    cyberinfiltrator: { name: 'Cyber-Infiltratore', hd: 8, ac: 15, weapon: 'Pistola P1000 & Lama Mono', dmg: '1d8', stat: 'INT', art: 0, special: 'Sovraccarico Neurale (2d8)', desc: 'Agente potenziato da impianti cibernetici di precisione. Letale tanto nell\'hacking quanto negli scontri ravvicinati.', img: ART.clsNoir },
+    lunapd: { name: 'Detective Luna PD', hd: 8, ac: 14, weapon: 'Pistola Piranha', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Arresto (2d8)', desc: 'Investigatore noir forgiato dai vicoli di The Nines. Conosce ogni segreto e ogni vicolo cieco di Luna City.', img: ART.clsNoir },
+    mortificator: { name: 'Mortificator', hd: 8, ac: 15, weapon: 'Spada Mortis', dmg: '1d8', stat: 'DES', art: 2, special: 'Lama del Silenzio (2d8)', desc: 'La lama nascosta della Fratellanza. Combina furtività letale e incantesimi dell\'Arte per eliminare i capi eretici.', img: ART.clsInquisitor },
+    samurai: { name: 'Samurai Corporativo', hd: 10, ac: 16, weapon: 'Daisho & Fucile Shogun', dmg: '1d10', stat: 'FOR', art: 0, special: 'Fendente d\'Onore (2d8)', desc: 'Guerriero nobile in armatura Sode. Affronta gli orrori biomeccanici con katana e disciplina incrollabile.', img: ART.clsSamurai }
   };
 
   const ENEMIES = {
@@ -1035,9 +1096,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     twTimer = setInterval(() => {
       el.textContent += text.charAt(i);
       i++;
-      if (i >= text.length) {
-        finishTypewriter();
-      }
+      if (i >= text.length) finishTypewriter();
     }, speed);
   }
 
@@ -1140,7 +1199,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       renderCareerStep();
     }
     if (wizStep === 4) {
-      bg.innerHTML = `<div class="wizard-bg-svg">${FACTION_SVGS[draft.faction]}</div>`;
+      bg.innerHTML = `<img class="wizard-bg-img" src="${FACTIONS[draft.faction].bg}" alt="" referrerpolicy="no-referrer" />`;
       renderCreatorStats();
     }
     if (wizStep === 5) {
@@ -1150,49 +1209,44 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
   }
 
   function renderFactionStep() {
-    const bg = document.getElementById('wizardBgLayer');
-    bg.innerHTML = `<div class="wizard-bg-svg">${FACTION_SVGS[draft.faction]}</div>`;
-
-    const grid = document.getElementById('factionGrid');
-    grid.innerHTML = Object.entries(FACTIONS).map(([k, v]) => `
-      <div class="option-card ${draft.faction === k ? 'selected' : ''}" onclick="window._pickFaction('${k}')">
-        <div class="opt-title">${v.name}</div>
-        <div class="opt-sub">${v.subtitle}</div>
-      </div>
-    `).join('');
-
     const f = FACTIONS[draft.faction];
-    const bTxt = Object.entries(f.bonus).map(([k, v]) => `${k} +${v}`).join(', ');
-    document.getElementById('factionDetail').innerHTML = `
-      <strong style="color:var(--gold); font-size:1rem;">${f.name}</strong> — <span style="color:var(--muted);">${f.subtitle}</span>
-      <div style="margin-top:6px;"><strong>Bonus Caratteristiche:</strong> ${bTxt}</div>
-      <div><strong>Abilità di Fazione:</strong> ${f.skill}</div>
-      <div><strong>Tratto Speciale:</strong> <em>${f.trait}</em></div>
+    document.getElementById('factionBgImg').src = f.bg;
+    document.getElementById('factionEmblem').innerHTML = FACTION_SVGS[draft.faction];
+    document.getElementById('facTitle').textContent = f.name;
+    document.getElementById('facDesc').textContent = f.desc;
+
+    const bTxt = Object.entries(f.bonus).map(([k, v]) => `${k} +${v}`).join(' • ');
+    document.getElementById('facPills').innerHTML = `
+      <span class="info-pill">${f.subtitle}</span>
+      <span class="info-pill">${bTxt}</span>
+      <span class="info-pill">Abilità: ${f.skill}</span>
+      <span class="info-pill">${f.trait}</span>
     `;
+
+    document.getElementById('factionGrid').innerHTML = Object.entries(FACTIONS).map(([k, v]) => `
+      <button type="button" class="sel-pill ${draft.faction === k ? 'selected' : ''}" onclick="window._pickFaction('${k}')">${v.name}</button>
+    `).join('');
   }
 
   window._pickFaction = (k) => { draft.faction = k; renderFactionStep(); };
 
   function renderCareerStep() {
     const c = CAREERS[draft.career];
-    const bg = document.getElementById('wizardBgLayer');
-    bg.innerHTML = `<img class="wizard-bg-img" src="${c.img}" alt="${c.name}" referrerpolicy="no-referrer" />`;
+    document.getElementById('careerBgImg').src = c.img;
+    document.getElementById('carTitle').textContent = c.name;
+    document.getElementById('carDesc').textContent = c.desc;
 
-    const grid = document.getElementById('careerGrid');
-    grid.innerHTML = Object.entries(CAREERS).map(([k, v]) => `
-      <div class="option-card ${draft.career === k ? 'selected' : ''}" onclick="window._pickCareer('${k}')">
-        <div class="opt-title">${v.name}</div>
-        <div class="opt-sub">DV d${v.hd} • CA ${v.ac}</div>
-      </div>
-    `).join('');
-
-    document.getElementById('careerDetail').innerHTML = `
-      <strong style="color:var(--gold); font-size:1rem;">${c.name}</strong>
-      <div style="color:var(--muted); margin:4px 0 8px;">${c.desc}</div>
-      <div><strong>Dadi Vita:</strong> d${c.hd} | <strong>Classe Armatura:</strong> ${c.ac} | <strong>Slot dell'Arte:</strong> ${c.art}</div>
-      <div><strong>Arma d'Ordinanza:</strong> ${c.weapon} (${c.dmg} + ${c.stat})</div>
-      <div><strong>Abilità Speciale:</strong> <em style="color:var(--gold);">${c.special}</em></div>
+    document.getElementById('carPills').innerHTML = `
+      <span class="info-pill">Dado Vita d${c.hd}</span>
+      <span class="info-pill">CA ${c.ac}</span>
+      <span class="info-pill">${c.weapon} (${c.dmg})</span>
+      <span class="info-pill">Speciale: ${c.special}</span>
+      ${c.art > 0 ? `<span class="info-pill">Slot Arte: ${c.art}</span>` : ''}
     `;
+
+    document.getElementById('careerGrid').innerHTML = Object.entries(CAREERS).map(([k, v]) => `
+      <button type="button" class="sel-pill ${draft.career === k ? 'selected' : ''}" onclick="window._pickCareer('${k}')">${v.name}</button>
+    `).join('');
   }
 
   window._pickCareer = (k) => { draft.career = k; renderCareerStep(); };
