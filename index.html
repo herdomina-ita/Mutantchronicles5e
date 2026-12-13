@@ -93,6 +93,11 @@
       border-color: #f87171;
       color: #fff;
     }
+    .btn-warning {
+      background: linear-gradient(180deg, #9a3412, #7c2d12);
+      border-color: var(--brass);
+      color: #ffedd5;
+    }
     .btn-art {
       background: linear-gradient(180deg, #a16207, #713f12);
       border-color: var(--gold);
@@ -362,6 +367,7 @@
     <span id="cloudStatus" class="status-dot">Salvataggio: Locale</span>
     <button id="btnSave" onclick="saveGame(true)">💾 Salva</button>
     <button id="btnReset" class="btn-danger" onclick="resetGame()">↻ Nuova Partita</button>
+    <button id="btnResetAdventure" class="btn-warning" onclick="resetAdventure()">🔄 Reset Avventura</button>
   </div>
 </header>
 
@@ -727,43 +733,45 @@
       title: 'Luna City Respira Ancora',
       img: ART.battle,
       text: `L'esplosione sigilla per sempre la breccia. Quando riemergi sotto la pioggia acida di The Nines, le campane della Cattedrale suonano a distesa. Il tuo nome viene inciso negli archivi segreti del Cartello come autentico Doomtrooper.\n\nVITTORIA!`,
-      choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
+      choices: [{ label: '🔄 Reset Avventura (Crea nuovo Operativo)', effect: () => resetAdventure(true) }]
     },
     end_corp: {
       act: 'FINALE — AGENTE CORPORATIVO',
       title: 'Il Prezzo del Potere',
       img: ART.luna,
       text: `Sigilli il nucleo in una valigetta schermata prima del crollo. La tua Megacorporazione ti ricopre di crediti e promozioni, ma la notte senti ancora il ronzio di Nero provenire dal caveau...\n\nVITTORIA CORPORATIVA!`,
-      choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
+      choices: [{ label: '🔄 Reset Avventura (Crea nuovo Operativo)', effect: () => resetAdventure(true) }]
     },
     end_heretic: {
       act: 'FINALE — CADUTA NELL\'ERESIA',
       title: 'Il Nuovo Apostolo',
       img: ART.nero,
       text: `Tocchi il nucleo a mani nude. La Simmetria Oscura ti avvolge come un mantello di ferro liquido. Non sei più un servo delle Corporazioni: ora Luna City tremerà al tuo passaggio.\n\nFINALE OSCURO SBLOCCATO!`,
-      choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
+      choices: [{ label: '🔄 Reset Avventura (Crea nuovo Operativo)', effect: () => resetAdventure(true) }]
     },
     gameover: {
       act: 'CADUTO IN AZIONE',
       title: 'Inghiottito dall\'Oscurità',
       img: ART.legion,
       text: `Le tue ferite sono troppo gravi. Mentre la vista si oscura, il ronzio della Simmetria Oscura copre ogni altro suono su Luna City.\n\nLa missione è fallita, ma un altro Operativo prenderà il tuo posto.`,
-      choices: [{ label: '↻ Crea un nuovo Operativo', effect: () => resetGame() }]
+      choices: [{ label: '🔄 Reset Avventura (Crea nuovo Operativo)', effect: () => resetAdventure(true) }]
     }
   };
 
   // =========================================================================
   // 3. STATO DI GIOCO & MOTORE
   // =========================================================================
-  let tempStats = { FOR: 12, DES: 15, COS: 14, INT: 13, SAG: 10, CAR: 8 };
-  let state = {
+  const createEmptyState = () => ({
     started: false,
     hero: null,
     node: 'start',
     ds: 0,
     combat: null,
     logs: []
-  };
+  });
+
+  let tempStats = { FOR: 12, DES: 15, COS: 14, INT: 13, SAG: 10, CAR: 8 };
+  let state = createEmptyState();
 
   const mod = (v) => Math.floor((v - 10) / 2);
   const fmtMod = (v) => (v >= 0 ? '+' + v : '' + v);
@@ -785,7 +793,9 @@
 
   function renderLogs() {
     const el = document.getElementById('diceLog');
-    el.innerHTML = state.logs.map(l => `<div class="log-entry ${l.cls}">${l.msg}</div>`).join('');
+    el.innerHTML = state.logs.length
+      ? state.logs.map(l => `<div class="log-entry ${l.cls}">${l.msg}</div>`).join('')
+      : '<div class="log-entry" style="color:var(--muted);">Registro operativo inizializzato...</div>';
   }
 
   function addDS(delta) {
@@ -908,6 +918,16 @@
   // =========================================================================
   // 5. RENDERING & NAVIGAZIONE
   // =========================================================================
+  function showCreator() {
+    document.getElementById('creatorView').classList.remove('hidden');
+    document.getElementById('gameView').classList.add('hidden');
+    document.getElementById('combatView').classList.add('hidden');
+    document.getElementById('sheetEmpty').classList.remove('hidden');
+    document.getElementById('sheetContent').classList.add('hidden');
+    renderCreatorStats();
+    updatePreview();
+  }
+
   function showGame() {
     document.getElementById('creatorView').classList.add('hidden');
     document.getElementById('gameView').classList.remove('hidden');
@@ -1169,7 +1189,7 @@
   }
 
   // =========================================================================
-  // 7. SALVATAGGIO CLOUD FIREBASE + FALLBACK LOCALE
+  // 7. SALVATAGGIO CLOUD FIREBASE + FALLBACK LOCALE + RESET COMPLETO
   // =========================================================================
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCn2IgIqVOrwG0fRwOTygP01q6eSG2REF8",
@@ -1202,8 +1222,12 @@
 
       const snap = await getDoc(doc(db.fs, 'artifacts', 'mc5e', 'users', uid, 'save', 'current'));
       if (snap.exists()) {
-        state = snap.data();
-        if (state.started) { showGame(); goToNode(state.node); }
+        const data = snap.data();
+        if (data && data.started) {
+          state = data;
+          showGame();
+          goToNode(state.node);
+        }
       }
     } catch (e) {
       console.warn('Firebase fallback locale:', e);
@@ -1215,8 +1239,12 @@
     const raw = localStorage.getItem('mc5e_save');
     if (raw) {
       try {
-        state = JSON.parse(raw);
-        if (state.started) { showGame(); goToNode(state.node); }
+        const data = JSON.parse(raw);
+        if (data && data.started) {
+          state = data;
+          showGame();
+          goToNode(state.node);
+        }
       } catch {}
     }
   }
@@ -1233,10 +1261,22 @@
     if (notify) addLog('💾 Partita salvata nel browser (locale).', 'log-ok');
   };
 
-  window.resetGame = () => {
+  window.resetAdventure = async (skipConfirm = false) => {
+    if (!skipConfirm && !confirm('Vuoi azzerare l\'avventura attuale e ricominciare dalla creazione del personaggio?')) {
+      return;
+    }
+    state = createEmptyState();
     localStorage.removeItem('mc5e_save');
-    location.reload();
+    if (db && uid) {
+      try {
+        await db.setDoc(db.doc(db.fs, 'artifacts', 'mc5e', 'users', uid, 'save', 'current'), state);
+      } catch (e) { console.warn('Errore reset Firebase:', e); }
+    }
+    renderLogs();
+    showCreator();
   };
+
+  window.resetGame = () => window.resetAdventure(false);
 
   initCreator();
   initFirebase();
