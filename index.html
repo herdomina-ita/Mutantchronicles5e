@@ -295,12 +295,6 @@
       height: 190px;
       filter: drop-shadow(0 8px 24px rgba(0,0,0,0.85));
     }
-    .split-visual .rev-corner {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 3;
-    }
     .split-content {
       position: relative;
       z-index: 2;
@@ -374,6 +368,33 @@
       font-weight: 700;
       box-shadow: 0 0 14px rgba(234, 140, 73, 0.35);
     }
+
+    /* EQUIPAGGIAMENTO DI PARTENZA */
+    .gear-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .gear-card {
+      background: rgba(20, 24, 31, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .gear-card:hover { border-color: var(--brass); }
+    .gear-card.selected {
+      border-color: var(--gold);
+      background: rgba(146, 64, 14, 0.28);
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.25);
+    }
+    .gear-title { font-weight: 700; color: var(--gold); font-size: 0.98rem; margin-bottom: 4px; }
+    .gear-tag { font-size: 0.74rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+    .gear-desc { font-size: 0.84rem; color: #cbd5e1; margin-bottom: 8px; }
+    .gear-items { font-size: 0.78rem; color: #fef08a; }
 
     .detail-box {
       background: rgba(11, 13, 16, 0.8);
@@ -482,17 +503,6 @@
       justify-content: flex-end;
       padding: 14px 16px;
     }
-    .combat-header { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
-    .enemy-portrait {
-      width: 110px; height: 130px; flex-shrink: 0; border-radius: 8px; overflow: hidden;
-      border: 2px solid var(--crimson); background: #0d1016;
-    }
-    .enemy-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-    .combat-info { flex: 1; min-width: 0; }
-    @media (max-width: 540px) {
-      .combat-header { flex-direction: column; align-items: stretch; }
-      .enemy-portrait { width: 100%; height: 180px; }
-    }
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
     .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 6px; text-align: center; }
     .stat-box .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
@@ -527,11 +537,6 @@
     .log-crit { color: var(--gold); font-weight: 700; }
     .log-fail { color: #f87171; font-weight: 700; }
     .log-ok { color: #4ade80; }
-    .combat-box {
-      background: linear-gradient(180deg, #1b1114, #14181f); border: 1px solid var(--crimson);
-      border-radius: 10px; padding: 14px; margin-bottom: 16px;
-    }
-    .combat-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
     input[type="text"], input[type="number"] {
       width: 100%; padding: 10px 12px; background: #0d1016; color: var(--text);
@@ -541,13 +546,194 @@
     .inv-item { background: var(--panel-2); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 0.8rem; }
     .status-dot { font-size: 0.78rem; color: var(--muted); }
     .hidden { display: none !important; }
+
+    /* ===================================================================== */
+    /* SCHEDA COMBATTIMENTO DEDICATA (MODAL FULLSCREEN)                      */
+    /* ===================================================================== */
+    .combat-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .combat-modal {
+      width: 100%;
+      max-width: 920px;
+      background: linear-gradient(180deg, #1b1114 0%, #14181f 100%);
+      border: 2px solid var(--crimson);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.85), 0 0 30px rgba(220,38,38,0.25);
+    }
+    .combat-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(220,38,38,0.4);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .combat-arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) {
+      .combat-arena { grid-template-columns: 1fr; }
+    }
+    .fighter-card {
+      background: rgba(11, 13, 16, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .fighter-card.enemy-side { border-color: rgba(220,38,38,0.65); }
+    .fighter-card.hero-side { border-color: rgba(217,119,6,0.55); }
+    .combat-header { display: flex; gap: 14px; align-items: center; }
+    .enemy-portrait {
+      width: 104px; height: 124px; flex-shrink: 0; border-radius: 8px; overflow: hidden;
+      border: 2px solid var(--crimson); background: #0d1016;
+    }
+    .enemy-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .combat-info { flex: 1; min-width: 0; }
+    .combat-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .combat-log-box {
+      background: #090b0f;
+      border: 1px solid #2b2226;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    /* ===================================================================== */
+    /* DADO 3D CHE ROTOLA (OVERLAY)                                          */
+    /* ===================================================================== */
+    .dice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .dice-modal {
+      background: linear-gradient(180deg, #171c26, #0f131a);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 26px 28px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.85), 0 0 35px rgba(234,179,8,0.22);
+    }
+    .dice-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .scene-3d {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 20px;
+      perspective: 600px;
+    }
+    .cube-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-18deg) rotateY(22deg);
+    }
+    .cube-3d.rolling {
+      animation: spin3d 0.85s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+    @keyframes spin3d {
+      0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.75); }
+      40%  { transform: rotateX(390deg) rotateY(420deg) rotateZ(180deg) scale(1.15); }
+      75%  { transform: rotateX(690deg) rotateY(700deg) rotateZ(330deg) scale(0.95); }
+      100% { transform: rotateX(720deg) rotateY(720deg) rotateZ(360deg) scale(1); }
+    }
+    .cube-face {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 30%, #2b3445, #11151d);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #fef08a;
+      box-shadow: inset 0 0 22px rgba(217, 119, 6, 0.35);
+      backface-visibility: hidden;
+    }
+    .cube-face small {
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      color: var(--brass);
+      text-transform: uppercase;
+      margin-top: -4px;
+    }
+    .face-front  { transform: rotateY(  0deg) translateZ(55px); }
+    .face-back   { transform: rotateY(180deg) translateZ(55px); }
+    .face-right  { transform: rotateY( 90deg) translateZ(55px); }
+    .face-left   { transform: rotateY(-90deg) translateZ(55px); }
+    .face-top    { transform: rotateX( 90deg) translateZ(55px); }
+    .face-bottom { transform: rotateX(-90deg) translateZ(55px); }
+
+    .dice-math {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      background: #0b0e14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      min-height: 44px;
+    }
+    .dice-verdict {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      min-height: 26px;
+    }
   </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <span id="revBadge" class="rev-pill">Revisione 6</span>
+    <span id="revBadge" class="rev-pill">Revisione 7</span>
     <div>
       <h1>Mutant Chronicles 5E</h1>
       <span class="sub">Cronache di Luna City — GDR in Solitaria</span>
@@ -556,6 +742,7 @@
   <div class="top-actions">
     <span id="cloudStatus" class="status-dot">Salvataggio: Locale</span>
     <button id="btnSave" onclick="saveGame(true)">💾 Salva</button>
+    <button id="btnGoBack" class="hidden" onclick="goBackStory()">← Indietro</button>
     <button id="btnReset" class="btn-danger" onclick="resetGame()">↻ Nuova Partita</button>
     <button id="btnResetAdventure" class="btn-warning" onclick="resetAdventure()">🔄 Reset Avventura</button>
   </div>
@@ -583,7 +770,7 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- 2. WIZARD CREAZIONE PERSONAGGIO (5 STEP)                              -->
+<!-- 2. WIZARD CREAZIONE PERSONAGGIO (6 STEP)                              -->
 <!-- ===================================================================== -->
 <section id="wizardSection" class="wizard-wrap hidden">
   <div class="wizard-card">
@@ -596,11 +783,12 @@
           <div class="step-dot"></div>
           <div class="step-dot"></div>
           <div class="step-dot"></div>
+          <div class="step-dot"></div>
         </div>
 
         <!-- STEP 1: NOME -->
         <div id="wizStep1">
-          <span class="badge">Passo 1 di 5 — Identità</span>
+          <span class="badge">Passo 1 di 6 — Identità</span>
           <h2 style="margin:10px 0 6px; color:var(--gold); text-transform:uppercase;">Chi sei, Operativo?</h2>
           <p style="color:var(--muted); margin-top:0;">Inserisci il nome con cui verrai registrato negli archivi del Cartello prima di scendere nei bassifondi di Luna City.</p>
           <div style="max-width:420px; margin-top:20px;">
@@ -609,7 +797,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: FAZIONE (STILE SPLIT-HERO COME LUME) -->
+        <!-- STEP 2: FAZIONE (STILE SPLIT-HERO) -->
         <div id="wizStep2" class="hidden">
           <div class="split-hero">
             <div class="split-visual" id="factionVisual">
@@ -618,7 +806,7 @@
               <div class="fade-right"></div>
             </div>
             <div class="split-content">
-              <div class="split-kicker">PASSO 2 DI 5 • MEGACORPORAZIONI & ORDINI</div>
+              <div class="split-kicker">PASSO 2 DI 6 • MEGACORPORAZIONI & ORDINI</div>
               <h2 class="split-title" id="facTitle">Capitol</h2>
               <p class="split-desc" id="facDesc"></p>
               <div class="pill-row" id="facPills"></div>
@@ -628,7 +816,7 @@
           </div>
         </div>
 
-        <!-- STEP 3: CLASSE (STILE SPLIT-HERO COME LUME) -->
+        <!-- STEP 3: CLASSE (STILE SPLIT-HERO) -->
         <div id="wizStep3" class="hidden">
           <div class="split-hero">
             <div class="split-visual">
@@ -636,7 +824,7 @@
               <div class="fade-right"></div>
             </div>
             <div class="split-content">
-              <div class="split-kicker">PASSO 3 DI 5 • CARRIERA ICONICA 5E</div>
+              <div class="split-kicker">PASSO 3 DI 6 • CARRIERA ICONICA 5E</div>
               <h2 class="split-title" id="carTitle">Doomtrooper</h2>
               <p class="split-desc" id="carDesc"></p>
               <div class="pill-row" id="carPills"></div>
@@ -648,7 +836,7 @@
 
         <!-- STEP 4: CARATTERISTICHE -->
         <div id="wizStep4" class="hidden">
-          <span class="badge">Passo 4 di 5 — Caratteristiche D&D 5e</span>
+          <span class="badge">Passo 4 di 6 — Caratteristiche D&D 5e</span>
           <h2 style="margin:10px 0 6px; color:var(--gold); text-transform:uppercase;">Definisci le Caratteristiche</h2>
           <p style="color:var(--muted); margin-top:0;">Usa lo Standard Array (15, 14, 13, 12, 10, 8) oppure tira 4d6 scartando il dado più basso. I bonus della Fazione verranno aggiunti automaticamente.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
@@ -659,9 +847,17 @@
           <div id="statBonusNote" style="font-size:0.84rem; color:var(--gold); margin-top:8px;"></div>
         </div>
 
-        <!-- STEP 5: RIEPILOGO & FOTO PROFILO -->
+        <!-- STEP 5: EQUIPAGGIAMENTO DI PARTENZA -->
         <div id="wizStep5" class="hidden">
-          <span class="badge">Passo 5 di 5 — Fascicolo Completo</span>
+          <span class="badge">Passo 5 di 6 — Dotazione Tattica</span>
+          <h2 style="margin:10px 0 6px; color:var(--gold); text-transform:uppercase;">Scegli l'Equipaggiamento di Partenza</h2>
+          <p style="color:var(--muted); margin-top:0;" id="gearIntroText"></p>
+          <div class="gear-grid" id="gearGrid"></div>
+        </div>
+
+        <!-- STEP 6: RIEPILOGO & FOTO PROFILO -->
+        <div id="wizStep6" class="hidden">
+          <span class="badge">Passo 6 di 6 — Fascicolo Completo</span>
           <h2 style="margin:10px 0 6px; color:var(--gold); text-transform:uppercase;">Riepilogo & Foto Profilo</h2>
           <div class="detail-box" id="summaryBox"></div>
 
@@ -737,6 +933,7 @@
     <div style="margin-top:12px;">
       <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase;">Arma & Equipaggiamento</div>
       <div id="shWeapon" style="font-size:0.88rem; margin-top:4px;"></div>
+      <div id="shGear" style="font-size:0.8rem; color:var(--gold); margin-top:3px;"></div>
       <div id="shImplant" style="font-size:0.82rem; color:var(--cyan); margin-top:4px;"></div>
       <div id="shFlags" style="font-size:0.78rem; color:var(--gold); margin-top:4px;"></div>
       <div class="inv-list" id="shInv"></div>
@@ -747,7 +944,7 @@
     </div>
   </aside>
 
-  <!-- COLONNA DESTRA: STORIA & COMBATTIMENTO -->
+  <!-- COLONNA DESTRA: STORIA -->
   <main class="card">
     <div class="scene-banner" id="sceneBannerWrap">
       <img id="sceneImg" src="" alt="Scena ambientazione" referrerpolicy="no-referrer"
@@ -766,36 +963,6 @@
       <button id="btnSkipScene" class="btn-ghost hidden" onclick="skipTypewriter()">⏩ Completa testo</button>
     </div>
 
-    <!-- BOX COMBATTIMENTO -->
-    <div id="combatView" class="combat-box hidden">
-      <div class="combat-header">
-        <div class="enemy-portrait" id="enPortraitWrap">
-          <img id="enImg" src="" alt="Nemico Legione Oscura" referrerpolicy="no-referrer"
-               onerror="document.getElementById('enPortraitWrap').classList.add('hidden')" />
-        </div>
-        <div class="combat-info">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong id="enName" style="color:#fca5a5; font-size:1.1rem;"></strong>
-            <span id="enAc" class="badge badge-crimson">CA 13</span>
-          </div>
-          <div class="bar-wrap">
-            <div class="bar-label"><span>PF Nemico</span><span id="enHpText">0/0</span></div>
-            <div class="bar"><div id="enHpBar" class="bar-fill enemy-fill" style="width:100%"></div></div>
-          </div>
-          <div id="enTelegraph" style="font-size:0.86rem; color:var(--gold); margin-top:6px;"></div>
-        </div>
-      </div>
-
-      <div class="combat-actions">
-        <button class="btn-primary" onclick="combatAttack(false)">🔫 Attacca</button>
-        <button class="btn-primary" onclick="combatAttack(true)" id="btnCpAtk">⭐ Attacco Cronaca (Vantaggio)</button>
-        <button class="btn-art" onclick="combatSpecial()" id="btnSpecial">⚡ Abilità / L'Arte</button>
-        <button onclick="combatUseItem('medkit')" id="btnMedkit">🩹 Medkit (+2d4+2)</button>
-        <button onclick="combatUseItem('granata')" id="btnGranata">💣 Granata (3d6)</button>
-        <button onclick="combatDodge()">🛡 Schiva (Svantaggio nemico)</button>
-      </div>
-    </div>
-
     <!-- SCELTE NARRATIVE -->
     <div class="choices" id="choicesBox"></div>
 
@@ -806,11 +973,104 @@
   </main>
 </div>
 
+<!-- ===================================================================== -->
+<!-- 4. SCHEDA COMBATTIMENTO DEDICATA (MODAL)                              -->
+<!-- ===================================================================== -->
+<div id="combatModalBackdrop" class="combat-modal-backdrop hidden">
+  <div class="combat-modal">
+    <div class="combat-modal-top">
+      <div>
+        <span class="badge badge-crimson">⚔ SCHEDA COMBATTIMENTO TATTICO 5E</span>
+        <strong id="cmTurnLabel" style="margin-left:10px; color:var(--gold); font-size:0.95rem;">Turno 1</strong>
+      </div>
+      <span id="cmDsBadge" class="badge badge-crimson hidden">⚠ Simmetria Oscura Alta (+1 TxC / +2 Danni nemico)</span>
+    </div>
+
+    <div class="combat-arena">
+      <!-- LATO EROE -->
+      <div class="fighter-card hero-side">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <div class="sheet-avatar" id="cmHeroAvatar" style="width:46px; height:46px;">👤</div>
+          <div>
+            <strong id="cmHeroName" style="color:var(--gold); font-size:1rem;"></strong>
+            <div id="cmHeroSub" style="font-size:0.78rem; color:var(--muted);"></div>
+          </div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>PF Operativo</span><span id="cmHeroHpText">0/0</span></div>
+          <div class="bar"><div id="cmHeroHpBar" class="bar-fill hp-fill" style="width:100%"></div></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.82rem; color:#cbd5e1; margin-top:6px;">
+          <span>CA: <strong id="cmHeroAc" style="color:#fff;"></strong></span>
+          <span>Cronaca: <strong id="cmHeroCp" style="color:var(--gold);"></strong></span>
+          <span>Arte: <strong id="cmHeroArt" style="color:var(--gold);"></strong></span>
+        </div>
+      </div>
+
+      <!-- LATO NEMICO -->
+      <div class="fighter-card enemy-side">
+        <div class="combat-header">
+          <div class="enemy-portrait" id="enPortraitWrap">
+            <img id="enImg" src="" alt="Nemico Legione Oscura" referrerpolicy="no-referrer"
+                 onerror="document.getElementById('enPortraitWrap').classList.add('hidden')" />
+          </div>
+          <div class="combat-info">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong id="enName" style="color:#fca5a5; font-size:1.05rem;"></strong>
+              <span id="enAc" class="badge badge-crimson">CA 13</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-label"><span>PF Nemico</span><span id="enHpText">0/0</span></div>
+              <div class="bar"><div id="enHpBar" class="bar-fill enemy-fill" style="width:100%"></div></div>
+            </div>
+            <div id="enTelegraph" style="font-size:0.82rem; color:var(--gold); margin-top:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="combat-actions" id="cmActions">
+      <button class="btn-primary" onclick="combatAttack(false)">🔫 Attacca</button>
+      <button class="btn-primary" onclick="combatAttack(true)" id="btnCpAtk">⭐ Attacco Cronaca (Vantaggio)</button>
+      <button class="btn-art" onclick="combatSpecial()" id="btnSpecial">⚡ Abilità / L'Arte</button>
+      <button onclick="combatUseItem('medkit')" id="btnMedkit">🩹 Medkit (+2d4+2)</button>
+      <button onclick="combatUseItem('granata')" id="btnGranata">💣 Granata (3d6)</button>
+      <button onclick="combatDodge()">🛡 Schiva (Svantaggio nemico)</button>
+    </div>
+
+    <div class="combat-log-box" id="combatLogBox"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 5. OVERLAY DADO 3D CHE ROTOLA                                         -->
+<!-- ===================================================================== -->
+<div id="diceOverlay" class="dice-overlay hidden">
+  <div class="dice-modal">
+    <div class="dice-label" id="diceLabel">TIRO DI DADO 5E</div>
+    <div class="scene-3d">
+      <div class="cube-3d" id="cube3d">
+        <div class="cube-face face-front"><span id="dieFaceVal">20</span><small id="dieFaceType">D20</small></div>
+        <div class="cube-face face-back">1</div>
+        <div class="cube-face face-right">14</div>
+        <div class="cube-face face-left">7</div>
+        <div class="cube-face face-top">19</div>
+        <div class="cube-face face-bottom">3</div>
+      </div>
+    </div>
+    <div class="dice-math" id="diceMath">Lancio del dado in corso...</div>
+    <div class="dice-verdict" id="diceVerdict"></div>
+    <button id="btnDiceContinue" class="btn-primary hidden" style="width:100%; padding:10px;" onclick="closeDiceOverlay()">
+      Continua →
+    </button>
+  </div>
+</div>
+
 <script type="module">
   // =========================================================================
   // NUMERO DI REVISIONE (SI AGGIORNA AD OGNI MODIFICA)
   // =========================================================================
-  const APP_REVISION = 6;
+  const APP_REVISION = 7;
   document.getElementById('revBadge').textContent = `Revisione ${APP_REVISION}`;
 
   // =========================================================================
@@ -847,29 +1107,102 @@ Ma sul decimo pianeta, Nero, qualcosa di antico si è risvegliato. La Simmetria 
 Siamo nell'Anno del Cardinale 1291. Su Luna City, la metropoli che avvolge la Luna, la pioggia acida nasconde una guerra segreta fatta di eretici, sicari corporativi e inquisitori. Un sigillo della Fratellanza nel Settore Nove è appena stato spezzato... e il Cartello ha chiamato te.`;
 
   // =========================================================================
-  // 1. REGOLE MC3 -> D&D 5E
+  // 1. REGOLE MC3 -> D&D 5E + EQUIPAGGIAMENTI PER FAZIONE E CLASSE
   // =========================================================================
   const STAT_KEYS = ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'];
 
   const FACTIONS = {
-    capitol: { name: 'Capitol', subtitle: 'Marte • Iper-Capitalismo', desc: 'La più vasta e audace delle Megacorporazioni. Nata sulle pianure di Marte, premia il coraggio, il carisma e la forza di fuoco.', bonus: { COS: 2, CAR: 1 }, trait: 'Spirito Marziano (+1 PF/liv)', skill: 'Persuasione', bg: ART.battle },
-    bauhaus: { name: 'Bauhaus', subtitle: 'Venere • Ordine e Industria', desc: 'Casate nobiliari, disciplina ferrea e la migliore ingegneria militare del sistema solare. Tutto ha un ordine, e ogni ordine va rispettato.', bonus: { FOR: 2, INT: 1 }, trait: 'Disciplina Industriale (+1 CA)', skill: 'Indagare', bg: ART.battle },
-    mishima: { name: 'Mishima', subtitle: 'Mercurio • Feudalesimo Tech', desc: 'Onore, obbedienza e lame affilate nelle città sotterranee di Mercurio. Maestri di spionaggio industriale e arti marziali.', bonus: { DES: 2, SAG: 1 }, trait: 'Onore del Bushido (+2 Iniziativa)', skill: 'Furtività', bg: ART.clsSamurai },
-    imperial: { name: 'Imperial', subtitle: 'Fascia Asteroidi • Clan Guerrieri', desc: 'Esploratori indomiti e clan guerrieri forgiati nello spazio profondo. Fieri, testardi e primi a sfidare le frontiere proibite.', bonus: { DES: 2, COS: 1 }, trait: 'Sangue dei Clan (Resist. Paura)', skill: 'Sopravvivenza', bg: ART.clsSoldier },
-    cybertronic: { name: 'Cybertronic', subtitle: 'Luna • Cibernetica & IA', desc: 'La corporazione più giovane ed enigmatica. Abbraccia impianti neurali e tecnologia avanzata sfidando apertamente i dogmi della Fratellanza.', bonus: { INT: 2, DES: 1 }, trait: 'Interfaccia Neurale (+2 Tech)', skill: 'Arcano/Tech', bg: ART.clsNoir },
-    brotherhood: { name: 'Fratellanza', subtitle: 'Cattedrali • Custodi dell\'Arte', desc: 'La chiesa militante del Cardinale, unico baluardo spirituale contro la Legione Oscura. I suoi fedeli brandiscono il potere mistico dell\'Arte.', bonus: { SAG: 2, CAR: 1 }, trait: 'Scudo della Luce (-Simmetria)', skill: 'Religione/Arte', bg: ART.clsInquisitor },
-    whitestar: { name: 'Whitestar', subtitle: 'Terra • Figli della Zarina', desc: 'I sopravvissuti rimasti sulla Terra devastata. Temprati dal gelo radioattivo, combattono con ferocia per la Madrepatria.', bonus: { FOR: 2, COS: 1 }, trait: 'Tempra Madrepatria (+2 PF)', skill: 'Atletica', bg: ART.luna }
+    capitol: {
+      name: 'Capitol', subtitle: 'Marte • Iper-Capitalismo',
+      desc: 'La più vasta e audace delle Megacorporazioni. Nata sulle pianure di Marte, premia il coraggio, il carisma e la forza di fuoco.',
+      bonus: { COS: 2, CAR: 1 }, trait: 'Spirito Marziano (+1 PF/liv)', skill: 'Persuasione', bg: ART.battle,
+      kit: { id: 'fac_capitol', name: 'Dotazione Marziana Capitol', tag: 'Esclusivo Capitol', desc: 'Corazza rinforzata delle Pianure Rosse e granate ad alto potenziale.', bonusAc: 1, bonusAtk: 0, bonusHp: 0, items: ['Medkit', 'Granata', 'Granata'] }
+    },
+    bauhaus: {
+      name: 'Bauhaus', subtitle: 'Venere • Ordine e Industria',
+      desc: 'Casate nobiliari, disciplina ferrea e la migliore ingegneria militare del sistema solare. Tutto ha un ordine, e ogni ordine va rispettato.',
+      bonus: { FOR: 2, INT: 1 }, trait: 'Disciplina Industriale (+1 CA)', skill: 'Indagare', bg: ART.battle,
+      kit: { id: 'fac_bauhaus', name: 'Panoplia Ussaro Bauhaus', tag: 'Esclusivo Bauhaus', desc: 'Spallacci d\'acciaio di Heimburg e kit medico da campo certificato.', bonusAc: 1, bonusAtk: 0, bonusHp: 2, items: ['Medkit', 'Medkit'] }
+    },
+    mishima: {
+      name: 'Mishima', subtitle: 'Mercurio • Feudalesimo Tech',
+      desc: 'Onore, obbedienza e lame affilate nelle città sotterranee di Mercurio. Maestri di spionaggio industriale e arti marziali.',
+      bonus: { DES: 2, SAG: 1 }, trait: 'Onore del Bushido (+2 Iniziativa)', skill: 'Furtività', bg: ART.clsSamurai,
+      kit: { id: 'fac_mishima', name: 'Arsenale del Clan Mishima', tag: 'Esclusivo Mishima', desc: 'Mirino olografico di precisione e carica fumogena/esplosiva.', bonusAc: 0, bonusAtk: 1, bonusHp: 0, items: ['Medkit', 'Granata'] }
+    },
+    imperial: {
+      name: 'Imperial', subtitle: 'Fascia Asteroidi • Clan Guerrieri',
+      desc: 'Esploratori indomiti e clan guerrieri forgiati nello spazio profondo. Fieri, testardi e primi a sfidare le frontiere proibite.',
+      bonus: { DES: 2, COS: 1 }, trait: 'Sangue dei Clan (Resist. Paura)', skill: 'Sopravvivenza', bg: ART.clsSoldier,
+      kit: { id: 'fac_imperial', name: 'Zaino Conquistador Imperial', tag: 'Esclusivo Imperial', desc: 'Equipaggiamento da sopravvivenza per la Fascia degli Asteroidi e granate.', bonusAc: 0, bonusAtk: 0, bonusHp: 3, items: ['Medkit', 'Granata', 'Granata'] }
+    },
+    cybertronic: {
+      name: 'Cybertronic', subtitle: 'Luna • Cibernetica & IA',
+      desc: 'La corporazione più giovane ed enigmatica. Abbraccia impianti neurali e tecnologia avanzata sfidando apertamente i dogmi della Fratellanza.',
+      bonus: { INT: 2, DES: 1 }, trait: 'Interfaccia Neurale (+2 Tech)', skill: 'Arcano/Tech', bg: ART.clsNoir,
+      kit: { id: 'fac_cybertronic', name: 'Modulo Tattico Cybertronic', tag: 'Esclusivo Cybertronic', desc: 'Ottica di puntamento integrata (+1 TxC) e stimolante sintetico.', bonusAc: 0, bonusAtk: 1, bonusHp: 0, items: ['Medkit', 'Medkit'] }
+    },
+    brotherhood: {
+      name: 'Fratellanza', subtitle: 'Cattedrali • Custodi dell\'Arte',
+      desc: 'La chiesa militante del Cardinale, unico baluardo spirituale contro la Legione Oscura. I suoi fedeli brandiscono il potere mistico dell\'Arte.',
+      bonus: { SAG: 2, CAR: 1 }, trait: 'Scudo della Luce (-Simmetria)', skill: 'Religione/Arte', bg: ART.clsInquisitor,
+      kit: { id: 'fac_brotherhood', name: 'Reliquiario della Cattedrale', tag: 'Esclusivo Fratellanza', desc: 'Munizioni consacrate contro la Legione Oscura (+2 danni) e unguenti curativi.', bonusAc: 0, bonusAtk: 0, bonusHp: 0, items: ['Medkit', 'Munizioni Benedette', 'Granata'] }
+    },
+    whitestar: {
+      name: 'Whitestar', subtitle: 'Terra • Figli della Zarina',
+      desc: 'I sopravvissuti rimasti sulla Terra devastata. Temprati dal gelo radioattivo, combattono con ferocia per la Madrepatria.',
+      bonus: { FOR: 2, COS: 1 }, trait: 'Tempra Madrepatria (+2 PF)', skill: 'Atletica', bg: ART.luna,
+      kit: { id: 'fac_whitestar', name: 'Corazza Artica Whitestar', tag: 'Esclusivo Whitestar', desc: 'Piastre recuperate dai bunker siberiani (+1 CA, +2 PF) e granata.', bonusAc: 1, bonusAtk: 0, bonusHp: 2, items: ['Medkit', 'Granata'] }
+    }
   };
 
   const CAREERS = {
-    doomtrooper: { name: 'Doomtrooper', hd: 10, ac: 16, weapon: 'Fucile d\'Assalto M50', dmg: '1d10', stat: 'DES', art: 0, special: 'Raffica Pesante (2d8)', desc: 'L\'élite assoluta del Cartello. Addestrato per scendere nelle cittadelle della Legione Oscura e tornare vivo.', img: ART.clsSoldier },
-    inquisitor: { name: 'Inquisitore', hd: 8, ac: 15, weapon: 'Pistola Punisher P-60', dmg: '1d8', stat: 'SAG', art: 3, special: 'Fiamma dell\'Esorcismo (2d8)', desc: 'Cacciatore di eretici armato di fede incrollabile e poteri dell\'Arte capaci di incenerire la Simmetria Oscura.', img: ART.clsInquisitor },
-    bloodberet: { name: 'Blood Beret', hd: 10, ac: 15, weapon: 'Carabina Plasma Mk.XLIII', dmg: '1d10', stat: 'DES', art: 0, special: 'Tiro Mirato (2d8 plasma)', desc: 'Commando d\'assalto Imperial celebre per le operazioni nelle giungle di Venere e nei bassifondi ostili.', img: ART.clsSoldier },
-    shadowwalker: { name: 'Shadow Walker', hd: 8, ac: 14, weapon: 'Katana & Pistola Ronin', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Ombra (2d8)', desc: 'Infiltratore e assassino silenzioso. Colpisce prima che il bersaglio si accorga della sua presenza.', img: ART.clsSamurai },
-    cyberinfiltrator: { name: 'Cyber-Infiltratore', hd: 8, ac: 15, weapon: 'Pistola P1000 & Lama Mono', dmg: '1d8', stat: 'INT', art: 0, special: 'Sovraccarico Neurale (2d8)', desc: 'Agente potenziato da impianti cibernetici di precisione. Letale tanto nell\'hacking quanto negli scontri ravvicinati.', img: ART.clsNoir },
-    lunapd: { name: 'Detective Luna PD', hd: 8, ac: 14, weapon: 'Pistola Piranha', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Arresto (2d8)', desc: 'Investigatore noir forgiato dai vicoli di The Nines. Conosce ogni segreto e ogni vicolo cieco di Luna City.', img: ART.clsNoir },
-    mortificator: { name: 'Mortificator', hd: 8, ac: 15, weapon: 'Spada Mortis', dmg: '1d8', stat: 'DES', art: 2, special: 'Lama del Silenzio (2d8)', desc: 'La lama nascosta della Fratellanza. Combina furtività letale e incantesimi dell\'Arte per eliminare i capi eretici.', img: ART.clsInquisitor },
-    samurai: { name: 'Samurai Corporativo', hd: 10, ac: 16, weapon: 'Daisho & Fucile Shogun', dmg: '1d10', stat: 'FOR', art: 0, special: 'Fendente d\'Onore (2d8)', desc: 'Guerriero nobile in armatura Sode. Affronta gli orrori biomeccanici con katana e disciplina incrollabile.', img: ART.clsSamurai }
+    doomtrooper: {
+      name: 'Doomtrooper', hd: 10, ac: 16, weapon: 'Fucile d\'Assalto M50', dmg: '1d10', stat: 'DES', art: 0, special: 'Raffica Pesante (2d8)',
+      desc: 'L\'élite assoluta del Cartello. Addestrato per scendere nelle cittadelle della Legione Oscura e tornare vivo.', img: ART.clsSoldier,
+      kit: { id: 'cls_doom', name: 'Kit Assalto Cartello', tag: 'Idoneo: Doomtrooper', desc: 'Caricatori potenziati (+1 TxC) e 2 Granate a Frammentazione.', bonusAc: 0, bonusAtk: 1, bonusHp: 0, items: ['Medkit', 'Granata', 'Granata'] }
+    },
+    inquisitor: {
+      name: 'Inquisitore', hd: 8, ac: 15, weapon: 'Pistola Punisher P-60', dmg: '1d8', stat: 'SAG', art: 3, special: 'Fiamma dell\'Esorcismo (2d8)',
+      desc: 'Cacciatore di eretici armato di fede incrollabile e poteri dell\'Arte capaci di incenerire la Simmetria Oscura.', img: ART.clsInquisitor,
+      kit: { id: 'cls_inq', name: 'Kit Inquisitorio', tag: 'Idoneo: Inquisitore', desc: 'Sigilli purificatori (+1 Slot Arte extra) e Munizioni Benedette.', bonusAc: 0, bonusAtk: 0, bonusHp: 0, bonusArt: 1, items: ['Medkit', 'Munizioni Benedette'] }
+    },
+    bloodberet: {
+      name: 'Blood Beret', hd: 10, ac: 15, weapon: 'Carabina Plasma Mk.XLIII', dmg: '1d10', stat: 'DES', art: 0, special: 'Tiro Mirato (2d8 plasma)',
+      desc: 'Commando d\'assalto Imperial celebre per le operazioni nelle giungle di Venere e nei bassifondi ostili.', img: ART.clsSoldier,
+      kit: { id: 'cls_bb', name: 'Kit Commando Giungla', tag: 'Idoneo: Blood Beret', desc: 'Mirino termico (+1 TxC) e doppia scorta di Medkit.', bonusAc: 0, bonusAtk: 1, bonusHp: 0, items: ['Medkit', 'Medkit', 'Granata'] }
+    },
+    shadowwalker: {
+      name: 'Shadow Walker', hd: 8, ac: 14, weapon: 'Katana & Pistola Ronin', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Ombra (2d8)',
+      desc: 'Infiltratore e assassino silenzioso. Colpisce prima che il bersaglio si accorga della sua presenza.', img: ART.clsSamurai,
+      kit: { id: 'cls_sw', name: 'Kit Infiltrazione Notturna', tag: 'Idoneo: Shadow Walker', desc: 'Tuta mimetica balistica (+1 CA) e lame affilate (+1 TxC).', bonusAc: 1, bonusAtk: 1, bonusHp: 0, items: ['Medkit'] }
+    },
+    cyberinfiltrator: {
+      name: 'Cyber-Infiltratore', hd: 8, ac: 15, weapon: 'Pistola P1000 & Lama Mono', dmg: '1d8', stat: 'INT', art: 0, special: 'Sovraccarico Neurale (2d8)',
+      desc: 'Agente potenziato da impianti cibernetici di precisione. Letale tanto nell\'hacking quanto negli scontri ravvicinati.', img: ART.clsNoir,
+      kit: { id: 'cls_cyb', name: 'Kit Spionaggio Neurale', tag: 'Idoneo: Cyber-Infiltratore', desc: 'Stabilizzatore sinaptico (+1 TxC) e 2 Granate EMP/Frammentazione.', bonusAc: 0, bonusAtk: 1, bonusHp: 0, items: ['Medkit', 'Granata', 'Granata'] }
+    },
+    lunapd: {
+      name: 'Detective Luna PD', hd: 8, ac: 14, weapon: 'Pistola Piranha', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Arresto (2d8)',
+      desc: 'Investigatore noir forgiato dai vicoli di The Nines. Conosce ogni segreto e ogni vicolo cieco di Luna City.', img: ART.clsNoir,
+      kit: { id: 'cls_lpd', name: 'Kit Pattuglia Luna PD', tag: 'Idoneo: Detective Luna PD', desc: 'Trench blindato (+1 CA), Medkit e +1 Punto Cronaca iniziale.', bonusAc: 1, bonusAtk: 0, bonusHp: 0, bonusCp: 1, items: ['Medkit', 'Granata'] }
+    },
+    mortificator: {
+      name: 'Mortificator', hd: 8, ac: 15, weapon: 'Spada Mortis', dmg: '1d8', stat: 'DES', art: 2, special: 'Lama del Silenzio (2d8)',
+      desc: 'La lama nascosta della Fratellanza. Combina furtività letale e incantesimi dell\'Arte per eliminare i capi eretici.', img: ART.clsInquisitor,
+      kit: { id: 'cls_mort', name: 'Kit Lama Silenziosa', tag: 'Idoneo: Mortificator', desc: 'Armatura Quietus (+1 CA) e +1 Slot Arte extra.', bonusAc: 1, bonusAtk: 0, bonusHp: 0, bonusArt: 1, items: ['Medkit'] }
+    },
+    samurai: {
+      name: 'Samurai Corporativo', hd: 10, ac: 16, weapon: 'Daisho & Fucile Shogun', dmg: '1d10', stat: 'FOR', art: 0, special: 'Fendente d\'Onore (2d8)',
+      desc: 'Guerriero nobile in armatura Sode. Affronta gli orrori biomeccanici con katana e disciplina incrollabile.', img: ART.clsSamurai,
+      kit: { id: 'cls_sam', name: 'Kit Armatura Sode', tag: 'Idoneo: Samurai Corporativo', desc: 'Piastre laccate rinforzate (+1 CA, +2 PF) e Medkit.', bonusAc: 1, bonusAtk: 0, bonusHp: 2, items: ['Medkit', 'Granata'] }
+    }
+  };
+
+  const STANDARD_KIT = {
+    id: 'std_cartel', name: 'Kit Equilibrato del Cartello', tag: 'Standard Operativo',
+    desc: 'Dotazione bilanciata per sopravvivere nei bassifondi di Luna City.',
+    bonusAc: 0, bonusAtk: 0, bonusHp: 2, items: ['Medkit', 'Medkit', 'Granata']
   };
 
   const ENEMIES = {
@@ -880,7 +1213,7 @@ Siamo nell'Anno del Cardinale 1291. Su Luna City, la metropoli che avvolge la Lu
   };
 
   // =========================================================================
-  // 2. CAMPAGNA RAMIFICATA IN 3 ATTI (CON BIVI E CONSEGUENZE)
+  // 2. CAMPAGNA RAMIFICATA IN 3 ATTI
   // =========================================================================
   const STORY = {
     start: {
@@ -1078,7 +1411,60 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
   };
 
   // =========================================================================
-  // 3. MOTORE TYPEWRITER (SCRITTE PIANO PIANO)
+  // 3. MOTORE DADO 3D ANIMATO
+  // =========================================================================
+  let pendingDiceCallback = null;
+
+  function show3DDiceRoll({ label, dieType = 'D20', rolledValue, mathText, verdictText, verdictColor = '#4ade80', onDone }) {
+    pendingDiceCallback = onDone;
+    const overlay = document.getElementById('diceOverlay');
+    const cube = document.getElementById('cube3d');
+    const faceVal = document.getElementById('dieFaceVal');
+    const faceType = document.getElementById('dieFaceType');
+    const mathEl = document.getElementById('diceMath');
+    const verdictEl = document.getElementById('diceVerdict');
+    const btn = document.getElementById('btnDiceContinue');
+
+    document.getElementById('diceLabel').textContent = label;
+    faceType.textContent = dieType;
+    faceVal.textContent = '?';
+    mathEl.textContent = 'Rotolamento in corso...';
+    verdictEl.textContent = '';
+    btn.classList.add('hidden');
+    overlay.classList.remove('hidden');
+
+    // Riavvia animazione 3D
+    cube.classList.remove('rolling');
+    void cube.offsetWidth;
+    cube.classList.add('rolling');
+
+    // Numeri casuali durante il rotolamento
+    const maxFace = parseInt(dieType.replace(/\D/g, '')) || 20;
+    const flicker = setInterval(() => {
+      faceVal.textContent = Math.floor(Math.random() * maxFace) + 1;
+    }, 75);
+
+    setTimeout(() => {
+      clearInterval(flicker);
+      faceVal.textContent = rolledValue;
+      mathEl.textContent = mathText;
+      verdictEl.textContent = verdictText;
+      verdictEl.style.color = verdictColor;
+      btn.classList.remove('hidden');
+    }, 860);
+  }
+
+  window.closeDiceOverlay = () => {
+    document.getElementById('diceOverlay').classList.add('hidden');
+    if (pendingDiceCallback) {
+      const cb = pendingDiceCallback;
+      pendingDiceCallback = null;
+      cb();
+    }
+  };
+
+  // =========================================================================
+  // 4. MOTORE TYPEWRITER (SCRITTE PIANO PIANO)
   // =========================================================================
   let twTimer = null;
   let twFullText = '';
@@ -1116,12 +1502,13 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
   window.skipTypewriter = () => finishTypewriter();
 
   // =========================================================================
-  // 4. STATO & WIZARD CREAZIONE PERSONAGGIO
+  // 5. STATO & WIZARD CREAZIONE PERSONAGGIO (6 STEP)
   // =========================================================================
   const createEmptyState = () => ({
     started: false,
     hero: null,
     node: 'start',
+    history: [],
     ds: 0,
     combat: null,
     flags: {},
@@ -1135,6 +1522,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     faction: 'capitol',
     career: 'doomtrooper',
     stats: { FOR: 12, DES: 15, COS: 14, INT: 13, SAG: 10, CAR: 8 },
+    gearId: '',
     avatar: ''
   };
 
@@ -1150,10 +1538,20 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     return Math.max(1, total);
   };
 
+  function getAvailableKits() {
+    return [FACTIONS[draft.faction].kit, CAREERS[draft.career].kit, STANDARD_KIT];
+  }
+
+  function getSelectedKit() {
+    const kits = getAvailableKits();
+    return kits.find(k => k.id === draft.gearId) || kits[0];
+  }
+
   function showIntro() {
     document.getElementById('introSection').classList.remove('hidden');
     document.getElementById('wizardSection').classList.add('hidden');
     document.getElementById('mainGameWrap').classList.add('hidden');
+    document.getElementById('btnGoBack').classList.add('hidden');
     document.getElementById('btnStartJourney').classList.add('hidden');
     document.getElementById('btnSkipIntro').classList.remove('hidden');
 
@@ -1168,12 +1566,13 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     document.getElementById('introSection').classList.add('hidden');
     document.getElementById('wizardSection').classList.remove('hidden');
     document.getElementById('mainGameWrap').classList.add('hidden');
+    document.getElementById('btnGoBack').classList.add('hidden');
     wizStep = 1;
     renderWizardStep();
   };
 
   function renderWizardStep() {
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 6; i++) {
       document.getElementById('wizStep' + i).classList.toggle('hidden', i !== wizStep);
     }
     const dots = document.querySelectorAll('#stepIndicator .step-dot');
@@ -1183,7 +1582,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     });
 
     document.getElementById('btnWizBack').style.visibility = wizStep === 1 ? 'hidden' : 'visible';
-    document.getElementById('btnWizNext').textContent = wizStep === 5 ? '▶ Entra su Luna City' : 'Avanti →';
+    document.getElementById('btnWizNext').textContent = wizStep === 6 ? '▶ Entra su Luna City' : 'Avanti →';
 
     const bg = document.getElementById('wizardBgLayer');
     bg.innerHTML = '';
@@ -1192,17 +1591,17 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       bg.innerHTML = `<img class="wizard-bg-img" src="${ART.battle}" alt="" referrerpolicy="no-referrer" />`;
       document.getElementById('inName').value = draft.name;
     }
-    if (wizStep === 2) {
-      renderFactionStep();
-    }
-    if (wizStep === 3) {
-      renderCareerStep();
-    }
+    if (wizStep === 2) renderFactionStep();
+    if (wizStep === 3) renderCareerStep();
     if (wizStep === 4) {
       bg.innerHTML = `<img class="wizard-bg-img" src="${FACTIONS[draft.faction].bg}" alt="" referrerpolicy="no-referrer" />`;
       renderCreatorStats();
     }
     if (wizStep === 5) {
+      bg.innerHTML = `<img class="wizard-bg-img" src="${CAREERS[draft.career].img}" alt="" referrerpolicy="no-referrer" />`;
+      renderGearStep();
+    }
+    if (wizStep === 6) {
       bg.innerHTML = `<img class="wizard-bg-img" src="${CAREERS[draft.career].img}" alt="" referrerpolicy="no-referrer" />`;
       renderSummaryStep();
     }
@@ -1228,7 +1627,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     `).join('');
   }
 
-  window._pickFaction = (k) => { draft.faction = k; renderFactionStep(); };
+  window._pickFaction = (k) => { draft.faction = k; draft.gearId = ''; renderFactionStep(); };
 
   function renderCareerStep() {
     const c = CAREERS[draft.career];
@@ -1249,7 +1648,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     `).join('');
   }
 
-  window._pickCareer = (k) => { draft.career = k; renderCareerStep(); };
+  window._pickCareer = (k) => { draft.career = k; draft.gearId = ''; renderCareerStep(); };
 
   function renderCreatorStats() {
     const f = FACTIONS[draft.faction];
@@ -1277,16 +1676,54 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
   };
 
   window.roll4d6Stats = () => {
+    const results = {};
+    let sumTotal = 0;
     STAT_KEYS.forEach(k => {
       const rolls = [roll(6), roll(6), roll(6), roll(6)].sort((a, b) => b - a);
-      draft.stats[k] = rolls[0] + rolls[1] + rolls[2];
+      results[k] = rolls[0] + rolls[1] + rolls[2];
+      sumTotal += results[k];
     });
-    renderCreatorStats();
+    const best = Math.max(...Object.values(results));
+    show3DDiceRoll({
+      label: 'GENERAZIONE CARATTERISTICHE (4d6 scarta basso)',
+      dieType: '4D6',
+      rolledValue: best,
+      mathText: STAT_KEYS.map(k => `${k}:${results[k]}`).join(' | '),
+      verdictText: `TOTALE PUNTI: ${sumTotal}`,
+      verdictColor: '#eab308',
+      onDone: () => {
+        STAT_KEYS.forEach(k => draft.stats[k] = results[k]);
+        renderCreatorStats();
+      }
+    });
   };
+
+  function renderGearStep() {
+    const f = FACTIONS[draft.faction];
+    const c = CAREERS[draft.career];
+    const kits = getAvailableKits();
+    if (!draft.gearId || !kits.some(k => k.id === draft.gearId)) {
+      draft.gearId = kits[0].id;
+    }
+    document.getElementById('gearIntroText').textContent =
+      `Dotazioni idonee per la tua combinazione ${f.name} / ${c.name}. Scegli il kit con cui iniziare la missione:`;
+
+    document.getElementById('gearGrid').innerHTML = kits.map(k => `
+      <div class="gear-card ${draft.gearId === k.id ? 'selected' : ''}" onclick="window._pickGear('${k.id}')">
+        <div class="gear-tag">${k.tag}</div>
+        <div class="gear-title">${k.name}</div>
+        <div class="gear-desc">${k.desc}</div>
+        <div class="gear-items">Contenuto: ${k.items.join(', ')}</div>
+      </div>
+    `).join('');
+  }
+
+  window._pickGear = (id) => { draft.gearId = id; renderGearStep(); };
 
   function renderSummaryStep() {
     const f = FACTIONS[draft.faction];
     const c = CAREERS[draft.career];
+    const kit = getSelectedKit();
     const finalStats = { ...draft.stats };
     Object.entries(f.bonus).forEach(([k, v]) => finalStats[k] += v);
     const statLine = STAT_KEYS.map(k => `${k} <strong>${finalStats[k]}</strong> (${fmtMod(mod(finalStats[k]))})`).join(' • ');
@@ -1294,7 +1731,8 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       <div style="font-size:1.05rem; color:var(--gold); font-weight:700;">${draft.name}</div>
       <div style="color:var(--muted); margin-bottom:8px;">${f.name} • ${c.name} (Livello 1)</div>
       <div style="font-size:0.86rem; margin-bottom:6px;">${statLine}</div>
-      <div style="font-size:0.86rem;"><strong>Arma:</strong> ${c.weapon} | <strong>Tratto:</strong> ${f.trait}</div>
+      <div style="font-size:0.86rem;"><strong>Arma:</strong> ${c.weapon} | <strong>Dotazione:</strong> ${kit.name}</div>
+      <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Oggetti: ${kit.items.join(', ')}</div>
     `;
     const prev = document.getElementById('avatarPreview');
     prev.innerHTML = draft.avatar ? `<img src="${draft.avatar}" alt="Avatar" />` : '👤';
@@ -1332,7 +1770,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     if (wizStep === 1) {
       draft.name = document.getElementById('inName').value.trim() || 'Operativo Senza Nome';
     }
-    if (wizStep < 5) {
+    if (wizStep < 6) {
       wizStep++;
       renderWizardStep();
     } else {
@@ -1343,44 +1781,77 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
   function startAdventure() {
     const f = FACTIONS[draft.faction];
     const c = CAREERS[draft.career];
+    const kit = getSelectedKit();
     const stats = { ...draft.stats };
     Object.entries(f.bonus).forEach(([k, v]) => stats[k] += v);
 
-    let maxHp = c.hd + mod(stats.COS) + (draft.faction === 'whitestar' ? 2 : 0) + (draft.faction === 'capitol' ? 1 : 0);
+    let maxHp = c.hd + mod(stats.COS) + (draft.faction === 'whitestar' ? 2 : 0) + (draft.faction === 'capitol' ? 1 : 0) + (kit.bonusHp || 0);
     maxHp = Math.max(8, maxHp);
-    const ac = c.ac + (draft.faction === 'bauhaus' ? 1 : 0);
+    const ac = c.ac + (draft.faction === 'bauhaus' ? 1 : 0) + (kit.bonusAc || 0);
+    const maxArt = c.art + (kit.bonusArt || 0);
+    const startCp = 2 + (kit.bonusCp || 0);
 
     state = {
       started: true,
       node: 'start',
+      history: [],
       ds: 0,
       combat: null,
       flags: {},
       logs: [],
       hero: {
         name: draft.name, faction: draft.faction, career: draft.career, level: 1, xp: 0,
-        stats, hp: maxHp, maxHp, ac, cp: 2,
-        art: c.art, maxArt: c.art,
-        atkBonus: 0, implant: '',
+        stats, hp: maxHp, maxHp, ac, cp: startCp,
+        art: maxArt, maxArt,
+        atkBonus: kit.bonusAtk || 0,
+        gearName: kit.name,
+        implant: '',
         avatar: draft.avatar || '',
-        inv: ['Medkit', 'Granata']
+        inv: [...kit.items]
       }
     };
-    addLog(`Operativo ${draft.name} (${f.name} — ${c.name}) schierato su Luna City.`, 'log-crit');
+    addLog(`Operativo ${draft.name} (${f.name} — ${c.name}) schierato con ${kit.name}.`, 'log-crit');
     showGame();
-    goToNode('start');
+    goToNode('start', false);
     saveGame(false);
   }
 
   // =========================================================================
-  // 5. RENDERING GIOCO & NAVIGAZIONE
+  // 6. RENDERING GIOCO, STORIA & PULSANTE INDIETRO
   // =========================================================================
   function showGame() {
     document.getElementById('introSection').classList.add('hidden');
     document.getElementById('wizardSection').classList.add('hidden');
     document.getElementById('mainGameWrap').classList.remove('hidden');
+    updateBackButton();
     renderSheet();
   }
+
+  function updateBackButton() {
+    const btn = document.getElementById('btnGoBack');
+    if (!state.started) {
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.classList.remove('hidden');
+    btn.disabled = (!state.history || state.history.length === 0) && !state.combat;
+  }
+
+  window.goBackStory = () => {
+    if (state.combat) {
+      // Esce dalla scheda combattimento tornando alla scena
+      state.combat = null;
+      document.getElementById('combatModalBackdrop').classList.add('hidden');
+      addLog('← Ritirata tattica alla scena precedente.', 'log-fail');
+      goToNode(state.node, false);
+      return;
+    }
+    if (state.history && state.history.length > 0) {
+      const prevNode = state.history.pop();
+      addLog('← Tornato alla scena precedente.', 'log-ok');
+      goToNode(prevNode, false);
+    }
+  };
 
   function addLog(msg, cls = '') {
     state.logs.unshift({ msg, cls });
@@ -1389,10 +1860,12 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
   }
 
   function renderLogs() {
-    const el = document.getElementById('diceLog');
-    el.innerHTML = state.logs.length
+    const html = state.logs.length
       ? state.logs.map(l => `<div class="log-entry ${l.cls}">${l.msg}</div>`).join('')
       : '<div class="log-entry" style="color:var(--muted);">Registro operativo inizializzato...</div>';
+    document.getElementById('diceLog').innerHTML = html;
+    const cmLog = document.getElementById('combatLogBox');
+    if (cmLog) cmLog.innerHTML = html;
   }
 
   function addDS(delta) {
@@ -1461,6 +1934,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     `).join('');
 
     document.getElementById('shWeapon').textContent = `${c.weapon} (${c.dmg} + ${c.stat})`;
+    document.getElementById('shGear').textContent = h.gearName ? `Dotazione: ${h.gearName}` : '';
     document.getElementById('shImplant').textContent = h.implant ? `Potenziamento: ${h.implant}` : '';
     const flagList = [];
     if (state.flags.savedInformant) flagList.push('Informatore salvato');
@@ -1472,13 +1946,18 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       : `<span style="color:var(--muted); font-size:0.8rem;">Zaino vuoto</span>`;
   }
 
-  function goToNode(nodeId) {
+  function goToNode(nodeId, pushHistory = true) {
+    if (pushHistory && state.node && state.node !== nodeId) {
+      if (!state.history) state.history = [];
+      state.history.push(state.node);
+    }
     state.node = nodeId;
     state.combat = null;
-    const n = STORY[nodeId];
-    if (n.onEnter) n.onEnter(state);
+    document.getElementById('combatModalBackdrop').classList.add('hidden');
 
-    document.getElementById('combatView').classList.add('hidden');
+    const n = STORY[nodeId];
+    if (pushHistory && n.onEnter) n.onEnter(state);
+
     document.getElementById('sceneAct').textContent = n.act;
     document.getElementById('sceneTitle').textContent = n.title;
 
@@ -1506,6 +1985,7 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       });
     });
 
+    updateBackButton();
     renderSheet();
     saveGame(false);
   }
@@ -1516,31 +1996,53 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       const d = roll(20);
       const m = mod(state.hero.stats[ch.check.stat]);
       const tot = d + m + 2;
-      if (d === 1) addDS(1);
       const ok = tot >= ch.check.dc;
-      addLog(`🎲 Prova ${ch.check.stat} (CD ${ch.check.dc}): d20(${d}) ${fmtMod(m)} +2 = ${tot} → ${ok ? 'SUCCESSO' : 'FALLIMENTO'}`, ok ? 'log-ok' : 'log-fail');
-      goToNode(ok ? ch.ok : ch.fail);
+      show3DDiceRoll({
+        label: `PROVA DI ${ch.check.stat} (CD ${ch.check.dc})`,
+        dieType: 'D20',
+        rolledValue: d,
+        mathText: `d20 (${d}) ${fmtMod(m)} [Mod] + 2 [Comp] = ${tot}`,
+        verdictText: d === 1 ? 'FALLIMENTO CRITICO! (+1 Simmetria)' : (ok ? 'SUCCESSO!' : 'FALLIMENTO'),
+        verdictColor: ok ? '#4ade80' : '#f87171',
+        onDone: () => {
+          if (d === 1) addDS(1);
+          addLog(`🎲 Prova ${ch.check.stat} (CD ${ch.check.dc}): d20(${d}) ${fmtMod(m)} +2 = ${tot} → ${ok ? 'SUCCESSO' : 'FALLIMENTO'}`, ok ? 'log-ok' : 'log-fail');
+          goToNode(ok ? ch.ok : ch.fail, true);
+        }
+      });
       return;
     }
     if (ch.combat) {
       startCombat(ch.combat, ch.win, ch.handicap || 0);
       return;
     }
-    if (ch.next) goToNode(ch.next);
+    if (ch.next) goToNode(ch.next, true);
   }
 
   window.shortRest = () => {
     if (state.combat) return addLog('Non puoi fare un Riposo Breve in combattimento!', 'log-fail');
-    const heal = roll(8) + mod(state.hero.stats.COS) + 2;
-    state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + Math.max(2, heal));
-    state.hero.art = state.hero.maxArt;
-    addLog(`⛺ Riposo Breve: recuperati +${Math.max(2, heal)} PF e ricaricati gli slot Arte.`, 'log-ok');
-    renderSheet();
-    saveGame(false);
+    const d = roll(8);
+    const m = mod(state.hero.stats.COS);
+    const heal = Math.max(2, d + m + 2);
+    show3DDiceRoll({
+      label: 'RIPOSO BREVE (DADO VITA)',
+      dieType: 'D8',
+      rolledValue: d,
+      mathText: `d8 (${d}) ${fmtMod(m)} [COS] + 2 = +${heal} PF`,
+      verdictText: `RECUPERATI +${heal} PF`,
+      verdictColor: '#4ade80',
+      onDone: () => {
+        state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + heal);
+        state.hero.art = state.hero.maxArt;
+        addLog(`⛺ Riposo Breve: recuperati +${heal} PF e ricaricati gli slot Arte.`, 'log-ok');
+        renderSheet();
+        saveGame(false);
+      }
+    });
   };
 
   // =========================================================================
-  // 6. COMBATTIMENTO TATTICO 5E
+  // 7. SCHEDA COMBATTIMENTO DEDICATA (MODAL) + DADO 3D
   // =========================================================================
   function startCombat(enemyKey, winNode, handicap = 0) {
     const tpl = ENEMIES[enemyKey];
@@ -1551,15 +2053,29 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       special: tpl.special, boss: !!tpl.boss, img: tpl.img || ART.legion,
       winNode, turn: 1, dodging: false
     };
-    document.getElementById('choicesBox').innerHTML = '';
-    document.getElementById('combatView').classList.remove('hidden');
+    document.getElementById('combatModalBackdrop').classList.remove('hidden');
     addLog(`⚔ SCONTRO INIZIATO: ${tpl.name} (PF ${state.combat.hp}, CA ${tpl.ac})`, 'log-fail');
+    updateBackButton();
     renderCombat();
   }
 
   function renderCombat() {
-    const c = state.combat;
-    if (!c) return;
+    const c = state.combat, h = state.hero;
+    if (!c || !h) return;
+    const f = FACTIONS[h.faction], car = CAREERS[h.career];
+
+    document.getElementById('cmTurnLabel').textContent = `Turno ${c.turn}`;
+    document.getElementById('cmDsBadge').classList.toggle('hidden', state.ds < 5);
+
+    document.getElementById('cmHeroAvatar').innerHTML = h.avatar ? `<img src="${h.avatar}" alt="Avatar" />` : '👤';
+    document.getElementById('cmHeroName').textContent = h.name;
+    document.getElementById('cmHeroSub').textContent = `${f.name} • ${car.name}`;
+    document.getElementById('cmHeroHpText').textContent = `${h.hp}/${h.maxHp}`;
+    document.getElementById('cmHeroHpBar').style.width = `${Math.max(0, (h.hp / h.maxHp) * 100)}%`;
+    document.getElementById('cmHeroAc').textContent = h.ac;
+    document.getElementById('cmHeroCp').textContent = h.cp;
+    document.getElementById('cmHeroArt').textContent = `${h.art}/${h.maxArt}`;
+
     document.getElementById('enName').textContent = c.name;
     document.getElementById('enAc').textContent = `CA ${c.ac}`;
     document.getElementById('enHpText').textContent = `${c.hp}/${c.maxHp}`;
@@ -1571,12 +2087,13 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
 
     document.getElementById('enTelegraph').textContent = (c.boss && c.turn % 2 === 0)
       ? `⚠ ATTACCO CARICATO: Al prossimo turno userà ${c.special}!`
-      : `Turno ${c.turn} — Scegli la tua azione tattica.`;
+      : `Scegli la tua azione tattica.`;
 
-    document.getElementById('btnCpAtk').disabled = state.hero.cp <= 0;
-    document.getElementById('btnMedkit').disabled = !state.hero.inv.includes('Medkit');
-    document.getElementById('btnGranata').disabled = !state.hero.inv.includes('Granata');
+    document.getElementById('btnCpAtk').disabled = h.cp <= 0;
+    document.getElementById('btnMedkit').disabled = !h.inv.includes('Medkit');
+    document.getElementById('btnGranata').disabled = !h.inv.includes('Granata');
     renderSheet();
+    renderLogs();
   }
 
   window.combatAttack = (useCp) => {
@@ -1584,19 +2101,35 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     if (useCp) { if (h.cp <= 0) return; h.cp -= 1; }
     const r1 = roll(20), r2 = useCp ? roll(20) : 0;
     const d = useCp ? Math.max(r1, r2) : r1;
-    if (d === 1) addDS(1);
     const atkMod = mod(h.stats[car.stat]) + 2 + h.atkBonus;
     const tot = d + atkMod;
-    if (d === 20 || tot >= c.ac) {
-      let dmg = rollDice(car.dmg) + mod(h.stats[car.stat]);
+    const hit = (d === 20 || tot >= c.ac);
+
+    let dmg = 0;
+    if (hit) {
+      dmg = rollDice(car.dmg) + mod(h.stats[car.stat]);
       if (d === 20) dmg += rollDice(car.dmg);
       if (h.inv.includes('Munizioni Benedette')) dmg += 2;
-      c.hp = Math.max(0, c.hp - dmg);
-      addLog(`🔫 ${car.weapon}: d20(${d}) ${fmtMod(atkMod)} = ${tot} → COLPITO! ${dmg} danni${d===20?' (CRITICO!)':''}`, d===20?'log-crit':'log-ok');
-    } else {
-      addLog(`🔫 ${car.weapon}: d20(${d}) ${fmtMod(atkMod)} = ${tot} → MANCATO (CA ${c.ac})`, 'log-fail');
     }
-    endPlayerTurn();
+
+    show3DDiceRoll({
+      label: `${car.weapon.toUpperCase()} ${useCp ? '(VANTAGGIO)' : ''}`,
+      dieType: 'D20',
+      rolledValue: d,
+      mathText: `${useCp ? `Vantaggio [${r1}, ${r2}] → ` : ''}d20 (${d}) ${fmtMod(atkMod)} = ${tot} vs CA ${c.ac}`,
+      verdictText: d === 20 ? `CRITICO! ${dmg} DANNI!` : (hit ? `COLPITO! ${dmg} DANNI` : (d === 1 ? 'FALLIMENTO CRITICO!' : 'MANCATO')),
+      verdictColor: d === 20 ? '#eab308' : (hit ? '#4ade80' : '#f87171'),
+      onDone: () => {
+        if (d === 1) addDS(1);
+        if (hit) {
+          c.hp = Math.max(0, c.hp - dmg);
+          addLog(`🔫 ${car.weapon}: d20(${d}) ${fmtMod(atkMod)} = ${tot} → COLPITO! ${dmg} danni${d===20?' (CRITICO!)':''}`, d===20?'log-crit':'log-ok');
+        } else {
+          addLog(`🔫 ${car.weapon}: d20(${d}) ${fmtMod(atkMod)} = ${tot} → MANCATO (CA ${c.ac})`, 'log-fail');
+        }
+        endPlayerTurn();
+      }
+    });
   };
 
   window.combatSpecial = () => {
@@ -1605,10 +2138,22 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       if (h.art <= 0) return addLog('Nessuno slot dell\'Arte rimasto!', 'log-fail');
       h.art -= 1;
     }
-    const dmg = rollDice('2d8') + mod(h.stats[car.stat]);
-    c.hp = Math.max(0, c.hp - dmg);
-    addLog(`⚡ ${car.special}: infliggi ${dmg} danni diretti a ${c.name}!`, 'log-crit');
-    endPlayerTurn();
+    const r1 = roll(8), r2 = roll(8);
+    const m = mod(h.stats[car.stat]);
+    const dmg = Math.max(1, r1 + r2 + m);
+    show3DDiceRoll({
+      label: car.special.toUpperCase(),
+      dieType: '2D8',
+      rolledValue: r1 + r2,
+      mathText: `2d8 (${r1}+${r2}) ${fmtMod(m)} [${car.stat}] = ${dmg} DANNI`,
+      verdictText: `IMPATTO DIRETTO: ${dmg} DANNI!`,
+      verdictColor: '#eab308',
+      onDone: () => {
+        c.hp = Math.max(0, c.hp - dmg);
+        addLog(`⚡ ${car.special}: infliggi ${dmg} danni diretti a ${c.name}!`, 'log-crit');
+        endPlayerTurn();
+      }
+    });
   };
 
   window.combatUseItem = (type) => {
@@ -1617,16 +2162,40 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     const idx = h.inv.indexOf(itemName);
     if (idx === -1) return;
     h.inv.splice(idx, 1);
+
     if (type === 'medkit') {
-      const heal = rollDice('2d4+2');
-      h.hp = Math.min(h.maxHp, h.hp + heal);
-      addLog(`🩹 Usi Medkit: recuperati +${heal} PF!`, 'log-ok');
+      const r1 = roll(4), r2 = roll(4);
+      const heal = r1 + r2 + 2;
+      show3DDiceRoll({
+        label: 'MEDKIT TATTICO',
+        dieType: '2D4',
+        rolledValue: r1 + r2,
+        mathText: `2d4 (${r1}+${r2}) + 2 = +${heal} PF`,
+        verdictText: `CURATI +${heal} PF!`,
+        verdictColor: '#4ade80',
+        onDone: () => {
+          h.hp = Math.min(h.maxHp, h.hp + heal);
+          addLog(`🩹 Usi Medkit: recuperati +${heal} PF!`, 'log-ok');
+          endPlayerTurn();
+        }
+      });
     } else {
-      const dmg = rollDice('3d6');
-      c.hp = Math.max(0, c.hp - dmg);
-      addLog(`💣 Lanci Granata a Frammentazione: ${dmg} danni esplosivi!`, 'log-crit');
+      const r1 = roll(6), r2 = roll(6), r3 = roll(6);
+      const dmg = r1 + r2 + r3;
+      show3DDiceRoll({
+        label: 'GRANATA A FRAMMENTAZIONE',
+        dieType: '3D6',
+        rolledValue: dmg,
+        mathText: `3d6 (${r1}+${r2}+${r3}) = ${dmg} DANNI ESPLOSIVI`,
+        verdictText: `ESPLOSIONE: ${dmg} DANNI!`,
+        verdictColor: '#eab308',
+        onDone: () => {
+          c.hp = Math.max(0, c.hp - dmg);
+          addLog(`💣 Lanci Granata a Frammentazione: ${dmg} danni esplosivi!`, 'log-crit');
+          endPlayerTurn();
+        }
+      });
     }
-    endPlayerTurn();
   };
 
   window.combatDodge = () => {
@@ -1642,7 +2211,8 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       gainXp(c.xp);
       const next = c.winNode;
       state.combat = null;
-      goToNode(next);
+      document.getElementById('combatModalBackdrop').classList.add('hidden');
+      goToNode(next, true);
       return;
     }
     enemyTurn();
@@ -1654,31 +2224,45 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
     const dsBonusDmg = state.ds >= 5 ? 2 : 0;
     const r1 = roll(20), r2 = c.dodging ? roll(20) : 20;
     const d = c.dodging ? Math.min(r1, r2) : r1;
+    const wasDodging = c.dodging;
     c.dodging = false;
 
     const tot = d + c.atk + dsBonusAtk;
     const useSpecial = c.boss && c.turn % 2 === 0;
-    if (d === 20 || tot >= h.ac) {
-      const dmg = (useSpecial ? rollDice('2d8+3') : rollDice(c.dmg)) + dsBonusDmg;
-      h.hp = Math.max(0, h.hp - dmg);
-      addLog(`💢 ${c.name} usa ${useSpecial ? c.special : 'Attacco'}: ${tot} vs CA ${h.ac} → SUBISCI ${dmg} danni!`, 'log-fail');
-      if (useSpecial && c.key === 'centurion') addDS(1);
-    } else {
-      addLog(`🛡 ${c.name} attacca (${tot} vs CA ${h.ac}) → SCHIVATO!`, 'log-ok');
-    }
+    const hit = (d === 20 || tot >= h.ac);
+    const dmg = hit ? ((useSpecial ? rollDice('2d8+3') : rollDice(c.dmg)) + dsBonusDmg) : 0;
 
-    if (h.hp <= 0) {
-      state.combat = null;
-      goToNode('gameover');
-      return;
-    }
-    c.turn += 1;
-    renderCombat();
-    saveGame(false);
+    show3DDiceRoll({
+      label: `ATTACCO NEMICO: ${c.name.toUpperCase()}`,
+      dieType: 'D20',
+      rolledValue: d,
+      mathText: `${wasDodging ? `Svantaggio [${r1}, ${r2}] → ` : ''}d20 (${d}) + ${c.atk + dsBonusAtk} = ${tot} vs tua CA ${h.ac}`,
+      verdictText: hit ? `COLPITO! SUBISCI ${dmg} DANNI` : 'ATTACCO SCHIVATO!',
+      verdictColor: hit ? '#f87171' : '#4ade80',
+      onDone: () => {
+        if (hit) {
+          h.hp = Math.max(0, h.hp - dmg);
+          addLog(`💢 ${c.name} usa ${useSpecial ? c.special : 'Attacco'}: ${tot} vs CA ${h.ac} → SUBISCI ${dmg} danni!`, 'log-fail');
+          if (useSpecial && c.key === 'centurion') addDS(1);
+        } else {
+          addLog(`🛡 ${c.name} attacca (${tot} vs CA ${h.ac}) → SCHIVATO!`, 'log-ok');
+        }
+
+        if (h.hp <= 0) {
+          state.combat = null;
+          document.getElementById('combatModalBackdrop').classList.add('hidden');
+          goToNode('gameover', true);
+          return;
+        }
+        c.turn += 1;
+        renderCombat();
+        saveGame(false);
+      }
+    });
   }
 
   // =========================================================================
-  // 7. FIREBASE CLOUD + LOCALE + RESET AVVENTURA
+  // 8. FIREBASE CLOUD + LOCALE + RESET AVVENTURA
   // =========================================================================
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCn2IgIqVOrwG0fRwOTygP01q6eSG2REF8",
@@ -1713,8 +2297,9 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       if (snap.exists() && snap.data().started) {
         state = snap.data();
         if (!state.flags) state.flags = {};
+        if (!state.history) state.history = [];
         showGame();
-        goToNode(state.node);
+        goToNode(state.node, false);
         return;
       }
       if (!loadLocal()) showIntro();
@@ -1732,8 +2317,9 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
         if (data && data.started) {
           state = data;
           if (!state.flags) state.flags = {};
+          if (!state.history) state.history = [];
           showGame();
-          goToNode(state.node);
+          goToNode(state.node, false);
           return true;
         }
       } catch {}
@@ -1758,6 +2344,8 @@ Davanti al varco si erge un Centurione di Algeroth. "L'umanità è già cenere, 
       return;
     }
     finishTypewriter();
+    document.getElementById('combatModalBackdrop').classList.add('hidden');
+    document.getElementById('diceOverlay').classList.add('hidden');
     state = createEmptyState();
     localStorage.removeItem('mc5e_save');
     if (db && uid) {
