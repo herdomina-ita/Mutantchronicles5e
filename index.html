@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutant Chronicles 5E — Cronache di Luna City</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #14181f;
+      --panel-2: #1b212b;
+      --border: #2c3442;
+      --brass: #d97706;
+      --brass-dim: #92400e;
+      --crimson: #dc2626;
+      --gold: #eab308;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --green: #16a34a;
+      --cyan: #0891b2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #181c24 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(90deg, #11141a, #1d1814, #11141a);
+      border-bottom: 2px solid var(--brass);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--brass-dim);
+      padding: 8px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #252d3a;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #b45309, #92400e);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .btn-danger {
+      background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+      border-color: #f87171;
+      color: #fff;
+    }
+    .btn-art {
+      background: linear-gradient(180deg, #a16207, #713f12);
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 880px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .card h2, .card h3 {
+      margin-top: 0;
+      color: var(--gold);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .stat-box .val { font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .stat-box .mod { font-size: 0.8rem; color: var(--gold); }
+    .bar-wrap { margin: 10px 0; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+    .bar {
+      height: 10px;
+      background: #090b0e;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; transition: width 0.3s ease; }
+    .hp-fill { background: linear-gradient(90deg, #15803d, #22c55e); }
+    .ds-fill { background: linear-gradient(90deg, #991b1b, #ef4444); }
+    .xp-fill { background: linear-gradient(90deg, #b45309, #eab308); }
+    .enemy-fill { background: linear-gradient(90deg, #7f1d1d, #dc2626); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid var(--brass-dim);
+      background: rgba(217, 119, 6, 0.15);
+      color: var(--gold);
+    }
+    .badge-crimson {
+      border-color: var(--crimson);
+      background: rgba(220, 38, 38, 0.18);
+      color: #fca5a5;
+    }
+    .scene-title {
+      font-size: 1.35rem;
+      color: var(--gold);
+      margin: 6px 0 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .scene-text {
+      font-size: 1.02rem;
+      color: #e2e8f0;
+      white-space: pre-line;
+      margin-bottom: 18px;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--brass);
+      transform: translateX(3px);
+    }
+    .dice-box {
+      background: #0d1016;
+      border: 1px solid var(--brass-dim);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .log-entry {
+      padding: 4px 0;
+      border-bottom: 1px dashed #222936;
+    }
+    .log-crit { color: var(--gold); font-weight: 700; }
+    .log-fail { color: #f87171; font-weight: 700; }
+    .log-ok { color: #4ade80; }
+    .combat-box {
+      background: linear-gradient(180deg, #1b1114, #14181f);
+      border: 1px solid var(--crimson);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .combat-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      background: #0d1016;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    .inv-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .inv-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .status-dot {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <h1>Mutant Chronicles 5E</h1>
+      <span>Cronache di Luna City — GDR in Solitaria</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="cloudStatus" class="status-dot">Salvataggio: Locale</span>
+    <button id="btnSave" onclick="saveGame(true)">💾 Salva</button>
+    <button id="btnReset" class="btn-danger" onclick="resetGame()">↻ Nuova Partita</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- COLONNA SINISTRA: SCHEDA OPERATIVO -->
+  <aside class="card" id="sheetPanel">
+    <h2>Scheda Operativo</h2>
+    <div id="sheetEmpty" style="color:var(--muted); font-size:0.9rem;">
+      Crea il tuo Operativo per iniziare la missione su Luna City.
+    </div>
+    <div id="sheetContent" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong id="shName" style="font-size:1.05rem;"></strong>
+        <span id="shLevel" class="badge">Lv 1</span>
+      </div>
+      <div id="shSub" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;"></div>
+
+      <div class="bar-wrap">
+        <div class="bar-label"><span>Punti Ferita (PF)</span><span id="shHpText">0/0</span></div>
+        <div class="bar"><div id="shHpBar" class="bar-fill hp-fill" style="width:100%"></div></div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-label"><span>Esperienza (XP)</span><span id="shXpText">0 / 300</span></div>
+        <div class="bar"><div id="shXpBar" class="bar-fill xp-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-label">
+          <span style="color:#fca5a5;">Simmetria Oscura</span>
+          <span id="shDsText" style="color:#fca5a5;">0 / 10</span>
+        </div>
+        <div class="bar"><div id="shDsBar" class="bar-fill ds-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="lbl">CA</div><div class="val" id="shAc">10</div></div>
+        <div class="stat-box"><div class="lbl">Cronaca</div><div class="val" id="shCp">2</div></div>
+        <div class="stat-box"><div class="lbl">Slot Arte</div><div class="val" id="shArt">0</div></div>
+      </div>
+
+      <div class="stat-grid" id="shStats"></div>
+
+      <div style="margin-top:12px;">
+        <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase;">Arma & Equipaggiamento</div>
+        <div id="shWeapon" style="font-size:0.88rem; margin-top:4px;"></div>
+        <div id="shImplant" style="font-size:0.82rem; color:var(--cyan); margin-top:4px;"></div>
+        <div class="inv-list" id="shInv"></div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button onclick="shortRest()" style="flex:1;">⛺ Riposo Breve</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- COLONNA DESTRA: CREAZIONE / STORIA / COMBATTIMENTO -->
+  <main class="card">
+    <!-- CREAZIONE PERSONAGGIO -->
+    <section id="creatorView">
+      <h2>Reclutamento Operativo (MC3 → D&D 5e)</h2>
+      <p style="color:var(--muted); font-size:0.92rem;">
+        Scegli la tua Megacorporazione e Carriera Iconica. Le meccaniche usano il regolamento D&D 5e (d20 + modificatore + competenza +2).
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label>Nome Operativo</label>
+          <input id="inName" type="text" placeholder="Es. Mitch Hunter" value="Vance Ryder" />
+        </div>
+        <div>
+          <label>Fazione (Origine)</label>
+          <select id="inFaction"></select>
+        </div>
+        <div>
+          <label>Carriera Iconica (Classe)</label>
+          <select id="inCareer"></select>
+        </div>
+      </div>
+
+      <div id="previewInfo" style="background:var(--panel-2); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px; font-size:0.88rem;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span style="font-size:0.85rem; color:var(--gold); text-transform:uppercase; font-weight:700;">Caratteristiche 5e</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="applyStandardArray()">Standard Array</button>
+          <button type="button" onclick="roll4d6Stats()">🎲 Tira 4d6 (scarta basso)</button>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="creatorStats" style="grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));"></div>
+
+      <button class="btn-primary" style="width:100%; margin-top:14px; padding:12px;" onclick="startAdventure()">
+        ▶ INIZIA MISSIONE: CRONACHE DI LUNA CITY
+      </button>
+    </section>
+
+    <!-- VISTA GIOCO -->
+    <section id="gameView" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span id="sceneAct" class="badge">ATTO I</span>
+        <span id="dsWarning" class="badge badge-crimson hidden">⚠ SIMMETRIA ALTA: Nemici +1 TxC / +2 Danni</span>
+      </div>
+      <h2 class="scene-title" id="sceneTitle"></h2>
+      <div class="scene-text" id="sceneText"></div>
+
+      <!-- BOX COMBATTIMENTO -->
+      <div id="combatView" class="combat-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="enName" style="color:#fca5a5; font-size:1.05rem;"></strong>
+          <span id="enAc" class="badge badge-crimson">CA 13</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>PF Nemico</span><span id="enHpText">0/0</span></div>
+          <div class="bar"><div id="enHpBar" class="bar-fill enemy-fill" style="width:100%"></div></div>
+        </div>
+        <div id="enTelegraph" style="font-size:0.86rem; color:var(--gold); margin-top:6px;"></div>
+
+        <div class="combat-actions">
+          <button class="btn-primary" onclick="combatAttack(false)">🔫 Attacca</button>
+          <button class="btn-primary" onclick="combatAttack(true)" id="btnCpAtk">⭐ Attacco Cronaca (Vantaggio)</button>
+          <button class="btn-art" onclick="combatSpecial()" id="btnSpecial">⚡ Abilità / L'Arte</button>
+          <button onclick="combatUseItem('medkit')" id="btnMedkit">🩹 Medkit (+2d4+2)</button>
+          <button onclick="combatUseItem('granata')" id="btnGranata">💣 Granata (3d6)</button>
+          <button onclick="combatDodge()">🛡 Schiva (Svantaggio nemico)</button>
+        </div>
+      </div>
+
+      <!-- SCELTE NARRATIVE -->
+      <div class="choices" id="choicesBox"></div>
+
+      <!-- LOG TIRI DI DADO -->
+      <div class="dice-box" id="diceLog">
+        <div class="log-entry" style="color:var(--muted);">Registro operativo inizializzato...</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  // =========================================================================
+  // 1. REGOLE MC3 -> D&D 5E
+  // =========================================================================
+  const STAT_KEYS = ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'];
+
+  const FACTIONS = {
+    capitol: { name: 'Capitol', bonus: { COS: 2, CAR: 1 }, trait: 'Spirito Marziano (+1 PF/livello)', skill: 'Persuasione' },
+    bauhaus: { name: 'Bauhaus', bonus: { FOR: 2, INT: 1 }, trait: 'Disciplina Industriale (+1 CA con armature)', skill: 'Indagare' },
+    mishima: { name: 'Mishima', bonus: { DES: 2, SAG: 1 }, trait: 'Onore del Bushido (+2 Iniziativa)', skill: 'Furtività' },
+    imperial: { name: 'Imperial', bonus: { DES: 2, COS: 1 }, trait: 'Sangue dei Clan (Vantaggio vs Paura)', skill: 'Sopravvivenza' },
+    cybertronic: { name: 'Cybertronic', bonus: { INT: 2, DES: 1 }, trait: 'Interfaccia Neurale (+2 prove Tecnologia)', skill: 'Arcano/Tech' },
+    brotherhood: { name: 'Fratellanza', bonus: { SAG: 2, CAR: 1 }, trait: 'Scudo della Luce (-1 Simmetria Oscura iniziale)', skill: 'Religione/Arte' },
+    whitestar: { name: 'Whitestar', bonus: { FOR: 2, COS: 1 }, trait: 'Tempra della Madrepatria (+2 PF base)', skill: 'Atletica' }
+  };
+
+  const CAREERS = {
+    doomtrooper: { name: 'Doomtrooper', hd: 10, ac: 16, weapon: 'Fucile d\'Assalto M50', dmg: '1d10', stat: 'DES', art: 0, special: 'Raffica Pesante (+1d8 danni)', desc: 'Élite del Cartello. Alta resistenza e potenza di fuoco.' },
+    inquisitor: { name: 'Inquisitore della Fratellanza', hd: 8, ac: 15, weapon: 'Pistola Punisher P-60', dmg: '1d8', stat: 'SAG', art: 3, special: 'Fiamma dell\'Esorcismo (2d8 radiosi)', desc: 'Custode dell\'Arte. Usa slot incantesimo contro la Legione Oscura.' },
+    bloodberet: { name: 'Blood Beret', hd: 10, ac: 15, weapon: 'Carabina al Plasma Mk.XLIII', dmg: '1d10', stat: 'DES', art: 0, special: 'Tiro Mirato (+2 TxC e +1d6 danni)', desc: 'Commando Imperial specializzato in assalti tattici.' },
+    shadowwalker: { name: 'Shadow Walker', hd: 8, ac: 14, weapon: 'Katana & Pistola Ronin', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Ombra (+2d6 furtivi)', desc: 'Assassino e spia Mishima letale nell\'oscurità.' },
+    cyberinfiltrator: { name: 'Cyber-Infiltratore', hd: 8, ac: 15, weapon: 'Pistola P1000 & Lama Monomolecolare', dmg: '1d8', stat: 'INT', art: 0, special: 'Sovraccarico Neurale (2d6 elettrici + stordisce)', desc: 'Agente Cybertronic potenziato da impianti.' },
+    lunapd: { name: 'Detective Luna PD', hd: 8, ac: 14, weapon: 'Pistola Piranha', dmg: '1d8', stat: 'DES', art: 0, special: 'Colpo d\'Arresto (+1d6 e svantaggio al nemico)', desc: 'Investigatore noir dei bassifondi di Luna City.' },
+    mortificator: { name: 'Mortificator', hd: 8, ac: 15, weapon: 'Spada Mortis', dmg: '1d8', stat: 'DES', art: 2, special: 'Lama del Silenzio (2d8 necrotici/radiosi)', desc: 'Lama segreta della Fratellanza. Furtività e Arte.' },
+    samurai: { name: 'Samurai Corporativo', hd: 10, ac: 16, weapon: 'Daisho & Fucile Shogun', dmg: '1d10', stat: 'FOR', art: 0, special: 'Fendente d\'Onore (+1d8 e +2 CA per 1 turno)', desc: 'Guerriero d\'élite Mishima in armatura Sode.' }
+  };
+
+  const ENEMIES = {
+    heretic: { name: 'Eretico di Algeroth', hp: 22, ac: 12, atk: 4, dmg: '1d6+2', xp: 150, special: 'Raffica Corrotta (1d8+2)' },
+    necromutant: { name: 'Necromutante', hp: 30, ac: 13, atk: 5, dmg: '1d8+3', xp: 200, special: 'Fucile Kratach (2d6+2)' },
+    razide: { name: 'Razide Corazzato (Mid-Boss)', hp: 52, ac: 15, atk: 6, dmg: '1d10+3', xp: 400, special: 'Scarica di Nazgaroth (2d8+3)', boss: true },
+    centurion: { name: 'Centurione di Algeroth (Boss)', hp: 72, ac: 16, atk: 7, dmg: '1d12+4', xp: 600, special: 'Ondata di Simmetria Oscura (3d6 +1 Simmetria)', boss: true }
+  };
+
+  // =========================================================================
+  // 2. CAMPAGNA IN 3 ATTI: CRONACHE DI LUNA CITY
+  // =========================================================================
+  const STORY = {
+    start: {
+      act: 'ATTO I — THE NINES',
+      title: 'Pioggia Acida sul Settore Nove',
+      text: `Luna City, 1291 YC. La pioggia acida batte sui neon sbiaditi di The Nines mentre la radio gracchia un codice rosso del Cartello: una cellula eretica di Algeroth ha violato un magazzino sigillato della Fratellanza.\n\nDavanti a te, il portellone blindato del Magazzino 14 è socchiuso. Dall'interno filtra un ronzio metallico innaturale e odore di ozono bruciato.`,
+      choices: [
+        { label: 'Ispeziona le tracce di Simmetria Oscura [SAG CD 12]', check: { stat: 'SAG', dc: 12 }, ok: 'clues_ok', fail: 'clues_fail' },
+        { label: 'Forza il terminale di sicurezza [INT CD 12]', check: { stat: 'INT', dc: 12 }, ok: 'hack_ok', fail: 'hack_fail' },
+        { label: 'Sfonda l\'ingresso arma in pugno', next: 'ambush' }
+      ]
+    },
+    clues_ok: {
+      act: 'ATTO I — THE NINES',
+      title: 'Il Sigillo Spezzato',
+      text: `Riconosci subito i segni: non è un semplice furto corporativo. Sul metallo sono incise rune di Algeroth e i cavi elettrici si contorcono come serpenti.\n\nIndividui un passaggio sopraelevato che ti permette di cogliere di sorpresa l'eretico di guardia. (+100 XP, +1 Munizioni Benedette)`,
+      onEnter: (s) => { gainXp(100); addItem('Munizioni Benedette'); },
+      choices: [
+        { label: 'Scendi in combattimento contro l\'Eretico di Algeroth', combat: 'heretic', win: 'act1_after' }
+      ]
+    },
+    clues_fail: {
+      act: 'ATTO I — THE NINES',
+      title: 'Sussurri nel Metallo',
+      text: `Ti chini troppo vicino al sigillo corrotto: una scarica di Simmetria Oscura ti attraversa la mente (+1 Simmetria Oscura). Un Eretico di Algeroth ti sente e apre il fuoco!`,
+      onEnter: () => addDS(1),
+      choices: [
+        { label: 'Rispondi al fuoco!', combat: 'heretic', win: 'act1_after' }
+      ]
+    },
+    hack_ok: {
+      act: 'ATTO I — THE NINES',
+      title: 'Accesso al Terminale',
+      text: `Disattivi le torrette di sicurezza e scarichi la mappa dei tunnel verso l'Undercity. Trovi anche un Medkit d'emergenza nell'armadietto. (+100 XP, +1 Medkit)`,
+      onEnter: () => { gainXp(100); addItem('Medkit'); },
+      choices: [
+        { label: 'Avanza nel magazzino e affronta il Necromutante di guardia', combat: 'necromutant', win: 'act1_after' }
+      ]
+    },
+    hack_fail: {
+      act: 'ATTO I — THE NINES',
+      title: 'Infezione Digitale',
+      text: `Lo schermo esplode in scintille cremisi: la Simmetria Oscura ha infettato il terminale (+1 Simmetria Oscura). L'allarme richiama un Necromutante!`,
+      onEnter: () => addDS(1),
+      choices: [
+        { label: 'Affronta il Necromutante!', combat: 'necromutant', win: 'act1_after' }
+      ]
+    },
+    ambush: {
+      act: 'ATTO I — THE NINES',
+      title: 'Irruzione Diretta',
+      text: `Entri con l'arma spianata. Due sagome si voltano tra le casse: un Eretico di Algeroth solleva il fucile mentre un altro fugge verso i condotti dell'Undercity.`,
+      choices: [
+        { label: 'Elimina l\'Eretico di Algeroth', combat: 'heretic', win: 'act1_after' }
+      ]
+    },
+    act1_after: {
+      act: 'ATTO II — UNDERCITY & CATTEDRALE',
+      title: 'Discesa nell\'Undercity',
+      text: `Sconfitta la guardia, recuperi un datapad criptato: il culto sta aprendo un micro-portale verso Nero nei sotterranei sotto la Cattedrale della Fratellanza.\n\nPrima di scendere, un agente del Cartello ti lascia una cassa di potenziamenti tattici. Scegli il tuo equipaggiamento speciale:`,
+      onEnter: () => gainXp(150),
+      choices: [
+        { label: 'Installa Impianto EYE-Tronic (+1 TxC permanente, +1 Simmetria)', effect: () => { state.hero.implant = 'EYE-Tronic (+1 TxC)'; state.hero.atkBonus += 1; addDS(1); }, next: 'undercity_gate' },
+        { label: 'Installa Armatura Subdermica (+1 CA permanente, +1 Simmetria)', effect: () => { state.hero.implant = 'Armatura Subdermica (+1 CA)'; state.hero.ac += 1; addDS(1); }, next: 'undercity_gate' },
+        { label: 'Benedizione della Fratellanza (-2 Simmetria, +1 Granata)', effect: () => { state.hero.implant = 'Reliquia della Luce'; addDS(-2); addItem('Granata'); }, next: 'undercity_gate' }
+      ]
+    },
+    undercity_gate: {
+      act: 'ATTO II — UNDERCITY & CATTEDRALE',
+      title: 'Il Guardiano delle Fogne',
+      text: `I tunnel dell'Undercity puzzano di ruggine e carne bruciata. Davanti alla camera del generatore si erge una massa biomeccanica alta quasi tre metri: un Razide Corazzato di Algeroth, con un cannone Nazgaroth innestato nel braccio.`,
+      choices: [
+        { label: 'Tenta un aggiramento furtivo per ottenere vantaggio [DES CD 14]', check: { stat: 'DES', dc: 14 }, ok: 'razide_ambush', fail: 'razide_fight' },
+        { label: 'Affronta il Razide Corazzato a viso aperto', combat: 'razide', win: 'act3_portal' }
+      ]
+    },
+    razide_ambush: {
+      act: 'ATTO II — UNDERCITY & CATTEDRALE',
+      title: 'Colpo alle Spalle',
+      text: `Scivoli tra le tubature e piazzi una carica sul giunto dorsale del Razide prima che si volti! Il mostro inizia lo scontro già ferito (-12 PF) e guadagni +1 Punto Cronaca.`,
+      onEnter: () => { state.hero.cp = Math.min(3, state.hero.cp + 1); },
+      choices: [
+        { label: 'Finisci il Razide Corazzato!', combat: 'razide', handicap: 12, win: 'act3_portal' }
+      ]
+    },
+    razide_fight: {
+      act: 'ATTO II — UNDERCITY & CATTEDRALE',
+      title: 'Scoperto!',
+      text: `Un tubo cede sotto il tuo stivale. Il Razide ruota il torso metallico e apre il fuoco!`,
+      choices: [
+        { label: 'Combatti il Razide Corazzato!', combat: 'razide', win: 'act3_portal' }
+      ]
+    },
+    act3_portal: {
+      act: 'ATTO III — IL PORTALE DI NERO',
+      title: 'La Camera del Sigillo',
+      text: `Oltre il cadavere fumante del Razide si apre una cripta gotica sotto la Cattedrale. Al centro, un vortice cremisi pulsa tra obelischi di ferro: è un Portale di Nero.\n\nUn Centurione della Legione Oscura, avvolto in un'armatura di carne e acciaio, solleva la sua lama runica. "L'umanità è già cenere, mortale."`,
+      onEnter: () => { addItem('Medkit'); },
+      choices: [
+        { label: 'Sovraccarica i pilastri del portale prima dello scontro [INT CD 15]', check: { stat: 'INT', dc: 15 }, ok: 'portal_weak', fail: 'portal_boss' },
+        { label: 'Sfida il Centurione di Algeroth!', combat: 'centurion', win: 'ending_select' }
+      ]
+    },
+    portal_weak: {
+      act: 'ATTO III — IL PORTALE DI NERO',
+      title: 'Risonanza Inversa',
+      text: `Inverti la polarità dei generatori! Un'onda d'urto indebolisce il Centurione (-15 PF) e riduce la Simmetria Oscura (-2).`,
+      onEnter: () => addDS(-2),
+      choices: [
+        { label: 'Scontro finale contro il Centurione di Algeroth!', combat: 'centurion', handicap: 15, win: 'ending_select' }
+      ]
+    },
+    portal_boss: {
+      act: 'ATTO III — IL PORTALE DI NERO',
+      title: 'L\'Ira di Algeroth',
+      text: `I pilastri rilasciano una scarica oscura (+1 Simmetria Oscura). Non resta che la forza delle armi!`,
+      onEnter: () => addDS(1),
+      choices: [
+        { label: 'Affronta il Centurione di Algeroth!', combat: 'centurion', win: 'ending_select' }
+      ]
+    },
+    ending_select: {
+      act: 'EPILOGO',
+      title: 'Il Destino del Portale',
+      text: `Il Centurione crolla in ginocchio, l'armatura squarciata. Il Portale di Nero è instabile e sta per collassare — ma al suo interno pulsa un nucleo di tecnologia proibita pre-Caduta. Hai pochi secondi per decidere:`,
+      choices: [
+        { label: 'Distruggi il Portale con tutte le cariche (Finale: Eroe della Luce)', next: 'end_light' },
+        { label: 'Recupera il nucleo di Nero per la tua Corporazione (Finale: Agente Corporativo)', next: 'end_corp' },
+        { label: 'Assorbi il potere della Simmetria Oscura (Finale: Caduta nell\'Eresia)', next: 'end_heretic' }
+      ]
+    },
+    end_light: {
+      act: 'FINALE — EROE DELLA LUCE',
+      title: 'Luna City Respira Ancora',
+      text: `L'esplosione sigilla per sempre la breccia. Quando riemergi sotto la pioggia acida di The Nines, le campane della Cattedrale suonano a distesa. Il tuo nome viene inciso negli archivi segreti del Cartello come autentico Doomtrooper.\n\nVITTORIA!`,
+      choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
+    },
+    end_corp: {
+      act: 'FINALE — AGENTE CORPORATIVO',
+      title: 'Il Prezzo del Potere',
+      text: `Sigilli il nucleo in una valigetta schermata prima del crollo. La tua Megacorporazione ti ricopre di crediti e promozioni, ma la notte senti ancora il ronzio di Nero provenire dal caveau...\n\nVITTORIA CORPORATIVA!`,
+      choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
+    },
+    end_heretic: {
+      act: 'FINALE — CADUTA NELL\'ERESIA',
+      title: 'Il Nuovo Apostolo',
+      text: `Tocchi il nucleo a mani nude. La Simmetria Oscura ti avvolge come un mantello di ferro liquido. Non sei più un servo delle Corporazioni: ora Luna City tremerà al tuo passaggio.\n\nFINALE OSCURO SBLOCCATO!`,
+      choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
+    },
+    gameover: {
+      act: 'CADUTO IN AZIONE',
+      title: 'Inghiottito dall\'Oscurità',
+      text: `Le tue ferite sono troppo gravi. Mentre la vista si oscura, il ronzio della Simmetria Oscura copre ogni altro suono su Luna City.\n\nLa missione è fallita, ma un altro Operativo prenderà il tuo posto.`,
+      choices: [{ label: '↻ Crea un nuovo Operativo', effect: () => resetGame() }]
+    }
+  };
+
+  // =========================================================================
+  // 3. STATO DI GIOCO & MOTORE
+  // =========================================================================
+  let tempStats = { FOR: 12, DES: 15, COS: 14, INT: 13, SAG: 10, CAR: 8 };
+  let state = {
+    started: false,
+    hero: null,
+    node: 'start',
+    ds: 0,
+    combat: null,
+    logs: []
+  };
+
+  const mod = (v) => Math.floor((v - 10) / 2);
+  const fmtMod = (v) => (v >= 0 ? '+' + v : '' + v);
+  const roll = (n) => Math.floor(Math.random() * n) + 1;
+  const rollDice = (expr) => {
+    const m = expr.match(/(\d+)d(\d+)([+-]\d+)?/);
+    if (!m) return 1;
+    let total = 0;
+    for (let i = 0; i < +m[1]; i++) total += roll(+m[2]);
+    if (m[3]) total += +m[3];
+    return Math.max(1, total);
+  };
+
+  function addLog(msg, cls = '') {
+    state.logs.unshift({ msg, cls });
+    if (state.logs.length > 40) state.logs.pop();
+    renderLogs();
+  }
+
+  function renderLogs() {
+    const el = document.getElementById('diceLog');
+    el.innerHTML = state.logs.map(l => `<div class="log-entry ${l.cls}">${l.msg}</div>`).join('');
+  }
+
+  function addDS(delta) {
+    state.ds = Math.max(0, Math.min(10, state.ds + delta));
+    if (delta > 0) addLog(`⚠ Simmetria Oscura +${delta} (Totale: ${state.ds}/10)`, 'log-fail');
+    if (delta < 0) addLog(`✨ Simmetria Oscura ${delta} (Totale: ${state.ds}/10)`, 'log-ok');
+    renderSheet();
+  }
+
+  function addItem(name) {
+    state.hero.inv.push(name);
+    renderSheet();
+  }
+
+  function gainXp(amount) {
+    state.hero.xp += amount;
+    addLog(`⭐ Guadagnati +${amount} XP (Totale: ${state.hero.xp})`, 'log-crit');
+    if (state.hero.level === 1 && state.hero.xp >= 300) levelUp();
+    if (state.hero.level === 2 && state.hero.xp >= 900) levelUp();
+    renderSheet();
+  }
+
+  function levelUp() {
+    state.hero.level += 1;
+    const car = CAREERS[state.hero.career];
+    const hpGain = Math.floor(car.hd / 2) + 1 + mod(state.hero.stats.COS);
+    state.hero.maxHp += Math.max(3, hpGain);
+    state.hero.hp = state.hero.maxHp;
+    state.hero.cp = Math.min(3, state.hero.cp + 1);
+    if (car.art > 0) state.hero.maxArt += 1;
+    state.hero.art = state.hero.maxArt;
+    addLog(`🎖 LIVELLO ${state.hero.level} RAGGIUNTO! +${Math.max(3, hpGain)} PF max, PF ripristinati, +1 Punto Cronaca!`, 'log-crit');
+  }
+
+  // =========================================================================
+  // 4. CREAZIONE PERSONAGGIO
+  // =========================================================================
+  function initCreator() {
+    const fSel = document.getElementById('inFaction');
+    const cSel = document.getElementById('inCareer');
+    fSel.innerHTML = Object.entries(FACTIONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+    cSel.innerHTML = Object.entries(CAREERS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+    fSel.onchange = updatePreview;
+    cSel.onchange = updatePreview;
+    renderCreatorStats();
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const f = FACTIONS[document.getElementById('inFaction').value];
+    const c = CAREERS[document.getElementById('inCareer').value];
+    const bTxt = Object.entries(f.bonus).map(([k, v]) => `${k} +${v}`).join(', ');
+    document.getElementById('previewInfo').innerHTML = `
+      <div><strong>${f.name}:</strong> ${bTxt} — <em>${f.trait}</em></div>
+      <div style="margin-top:6px;"><strong>${c.name}:</strong> DV d${c.hd} | CA ${c.ac} | Arma: ${c.weapon} (${c.dmg}) | Speciale: <em>${c.special}</em></div>
+    `;
+  }
+
+  function renderCreatorStats() {
+    const box = document.getElementById('creatorStats');
+    box.innerHTML = STAT_KEYS.map(k => `
+      <div class="stat-box">
+        <div class="lbl">${k}</div>
+        <input type="number" min="6" max="18" value="${tempStats[k]}" style="text-align:center; font-weight:700; margin-top:4px;"
+          onchange="window._setStat('${k}', this.value)" />
+      </div>
+    `).join('');
+  }
+
+  window._setStat = (k, val) => { tempStats[k] = Math.max(6, Math.min(18, parseInt(val) || 10)); };
+
+  window.applyStandardArray = () => {
+    const arr = [15, 14, 13, 12, 10, 8];
+    STAT_KEYS.forEach((k, i) => tempStats[k] = arr[i]);
+    renderCreatorStats();
+  };
+
+  window.roll4d6Stats = () => {
+    STAT_KEYS.forEach(k => {
+      const rolls = [roll(6), roll(6), roll(6), roll(6)].sort((a, b) => b - a);
+      tempStats[k] = rolls[0] + rolls[1] + rolls[2];
+    });
+    renderCreatorStats();
+  };
+
+  window.startAdventure = () => {
+    const name = document.getElementById('inName').value.trim() || 'Operativo Senza Nome';
+    const fKey = document.getElementById('inFaction').value;
+    const cKey = document.getElementById('inCareer').value;
+    const f = FACTIONS[fKey];
+    const c = CAREERS[cKey];
+
+    const stats = { ...tempStats };
+    Object.entries(f.bonus).forEach(([k, v]) => stats[k] += v);
+
+    let maxHp = c.hd + mod(stats.COS) + (fKey === 'whitestar' ? 2 : 0) + (fKey === 'capitol' ? 1 : 0);
+    maxHp = Math.max(8, maxHp);
+    const ac = c.ac + (fKey === 'bauhaus' ? 1 : 0);
+
+    state = {
+      started: true,
+      node: 'start',
+      ds: 0,
+      combat: null,
+      logs: [],
+      hero: {
+        name, faction: fKey, career: cKey, level: 1, xp: 0,
+        stats, hp: maxHp, maxHp, ac, cp: 2,
+        art: c.art, maxArt: c.art,
+        atkBonus: 0, implant: '',
+        inv: ['Medkit', 'Granata']
+      }
+    };
+    addLog(`Operativo ${name} (${f.name} — ${c.name}) schierato su Luna City.`, 'log-crit');
+    showGame();
+    goToNode('start');
+    saveGame(false);
+  };
+
+  // =========================================================================
+  // 5. RENDERING & NAVIGAZIONE
+  // =========================================================================
+  function showGame() {
+    document.getElementById('creatorView').classList.add('hidden');
+    document.getElementById('gameView').classList.remove('hidden');
+    document.getElementById('sheetEmpty').classList.add('hidden');
+    document.getElementById('sheetContent').classList.remove('hidden');
+    renderSheet();
+  }
+
+  function renderSheet() {
+    if (!state.hero) return;
+    const h = state.hero;
+    const f = FACTIONS[h.faction];
+    const c = CAREERS[h.career];
+
+    document.getElementById('shName').textContent = h.name;
+    document.getElementById('shLevel').textContent = `Lv ${h.level}`;
+    document.getElementById('shSub').textContent = `${f.name} • ${c.name}`;
+    document.getElementById('shHpText').textContent = `${h.hp}/${h.maxHp}`;
+    document.getElementById('shHpBar').style.width = `${Math.max(0, (h.hp / h.maxHp) * 100)}%`;
+
+    const nextXp = h.level === 1 ? 300 : (h.level === 2 ? 900 : 900);
+    document.getElementById('shXpText').textContent = `${h.xp} / ${nextXp}`;
+    document.getElementById('shXpBar').style.width = `${Math.min(100, (h.xp / nextXp) * 100)}%`;
+
+    document.getElementById('shDsText').textContent = `${state.ds} / 10`;
+    document.getElementById('shDsBar').style.width = `${(state.ds / 10) * 100}%`;
+    document.getElementById('dsWarning').classList.toggle('hidden', state.ds < 5);
+
+    document.getElementById('shAc').textContent = h.ac;
+    document.getElementById('shCp').textContent = h.cp;
+    document.getElementById('shArt').textContent = `${h.art}/${h.maxArt}`;
+
+    document.getElementById('shStats').innerHTML = STAT_KEYS.map(k => `
+      <div class="stat-box">
+        <div class="lbl">${k}</div>
+        <div class="val">${h.stats[k]}</div>
+        <div class="mod">${fmtMod(mod(h.stats[k]))}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('shWeapon').textContent = `${c.weapon} (${c.dmg} + ${c.stat})`;
+    document.getElementById('shImplant').textContent = h.implant ? `Potenziamento: ${h.implant}` : '';
+    document.getElementById('shInv').innerHTML = h.inv.length
+      ? h.inv.map(i => `<span class="inv-item">${i}</span>`).join('')
+      : `<span style="color:var(--muted); font-size:0.8rem;">Zaino vuoto</span>`;
+  }
+
+  function goToNode(nodeId) {
+    state.node = nodeId;
+    state.combat = null;
+    const n = STORY[nodeId];
+    if (n.onEnter) n.onEnter(state);
+
+    document.getElementById('combatView').classList.add('hidden');
+    document.getElementById('sceneAct').textContent = n.act;
+    document.getElementById('sceneTitle').textContent = n.title;
+    document.getElementById('sceneText').textContent = n.text;
+
+    const cBox = document.getElementById('choicesBox');
+    cBox.innerHTML = '';
+    n.choices.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span>${ch.label}</span><span style="color:var(--gold);">→</span>`;
+      btn.onclick = () => handleChoice(ch);
+      cBox.appendChild(btn);
+    });
+    renderSheet();
+    saveGame(false);
+  }
+
+  function handleChoice(ch) {
+    if (ch.effect) ch.effect();
+    if (ch.check) {
+      const d = roll(20);
+      const m = mod(state.hero.stats[ch.check.stat]);
+      const tot = d + m + 2;
+      if (d === 1) addDS(1);
+      const ok = tot >= ch.check.dc;
+      addLog(`🎲 Prova ${ch.check.stat} (CD ${ch.check.dc}): d20(${d}) ${fmtMod(m)} +2 = ${tot} → ${ok ? 'SUCCESSO' : 'FALLIMENTO'}`, ok ? 'log-ok' : 'log-fail');
+      goToNode(ok ? ch.ok : ch.fail);
+      return;
+    }
+    if (ch.combat) {
+      startCombat(ch.combat, ch.win, ch.handicap || 0);
+      return;
+    }
+    if (ch.next) goToNode(ch.next);
+  }
+
+  window.shortRest = () => {
+    if (state.combat) return addLog('Non puoi fare un Riposo Breve in combattimento!', 'log-fail');
+    const heal = roll(8) + mod(state.hero.stats.COS) + 2;
+    state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + Math.max(2, heal));
+    state.hero.art = state.hero.maxArt;
+    addLog(`⛺ Riposo Breve: recuperati +${Math.max(2, heal)} PF e ricaricati gli slot Arte.`, 'log-ok');
+    renderSheet();
+    saveGame(false);
+  };
+
+  // =========================================================================
+  // 6. COMBATTIMENTO TATTICO 5E
+  // =========================================================================
+  function startCombat(enemyKey, winNode, handicap = 0) {
+    const tpl = ENEMIES[enemyKey];
+    state.combat = {
+      key: enemyKey,
+      name: tpl.name,
+      hp: Math.max(5, tpl.hp - handicap),
+      maxHp: tpl.hp,
+      ac: tpl.ac,
+      atk: tpl.atk,
+      dmg: tpl.dmg,
+      xp: tpl.xp,
+      special: tpl.special,
+      boss: !!tpl.boss,
+      winNode,
+      turn: 1,
+      dodging: false
+    };
+    document.getElementById('choicesBox').innerHTML = '';
+    document.getElementById('combatView').classList.remove('hidden');
+    addLog(`⚔ SCONTRO INIZIATO: ${tpl.name} (PF ${state.combat.hp}, CA ${tpl.ac})`, 'log-fail');
+    renderCombat();
+  }
+
+  function renderCombat() {
+    const c = state.combat;
+    if (!c) return;
+    document.getElementById('enName').textContent = c.name;
+    document.getElementById('enAc').textContent = `CA ${c.ac}`;
+    document.getElementById('enHpText').textContent = `${c.hp}/${c.maxHp}`;
+    document.getElementById('enHpBar').style.width = `${Math.max(0, (c.hp / c.maxHp) * 100)}%`;
+    document.getElementById('enTelegraph').textContent = (c.boss && c.turn % 2 === 0)
+      ? `⚠ ATTACCO CARICATO: Al prossimo turno userà ${c.special}!`
+      : `Turno ${c.turn} — Scegli la tua azione tattica.`;
+
+    document.getElementById('btnCpAtk').disabled = state.hero.cp <= 0;
+    document.getElementById('btnMedkit').disabled = !state.hero.inv.includes('Medkit');
+    document.getElementById('btnGranata').disabled = !state.hero.inv.includes('Granata');
+    renderSheet();
+  }
+
+  window.combatAttack = (useCp) => {
+    const h = state.hero, car = CAREERS[h.career], c = state.combat;
+    if (useCp) {
+      if (h.cp <= 0) return;
+      h.cp -= 1;
+    }
+    const r1 = roll(20), r2 = useCp ? roll(20) : 0;
+    const d = useCp ? Math.max(r1, r2) : r1;
+    if (d === 1) addDS(1);
+    const atkMod = mod(h.stats[car.stat]) + 2 + h.atkBonus;
+    const tot = d + atkMod;
+    if (d === 20 || tot >= c.ac) {
+      let dmg = rollDice(car.dmg) + mod(h.stats[car.stat]);
+      if (d === 20) dmg += rollDice(car.dmg);
+      if (h.inv.includes('Munizioni Benedette')) dmg += 2;
+      c.hp = Math.max(0, c.hp - dmg);
+      addLog(`🔫 ${car.weapon}: d20(${d}) ${fmtMod(atkMod)} = ${tot} → COLPITO! ${dmg} danni${d===20?' (CRITICO!)':''}`, d===20?'log-crit':'log-ok');
+    } else {
+      addLog(`🔫 ${car.weapon}: d20(${d}) ${fmtMod(atkMod)} = ${tot} → MANCATO (CA ${c.ac})`, 'log-fail');
+    }
+    endPlayerTurn();
+  };
+
+  window.combatSpecial = () => {
+    const h = state.hero, car = CAREERS[h.career], c = state.combat;
+    if (car.art > 0) {
+      if (h.art <= 0) return addLog('Nessuno slot dell\'Arte rimasto!', 'log-fail');
+      h.art -= 1;
+    }
+    const dmg = rollDice('2d8') + mod(h.stats[car.stat]);
+    c.hp = Math.max(0, c.hp - dmg);
+    addLog(`⚡ ${car.special}: infliggi ${dmg} danni diretti a ${c.name}!`, 'log-crit');
+    endPlayerTurn();
+  };
+
+  window.combatUseItem = (type) => {
+    const h = state.hero, c = state.combat;
+    const itemName = type === 'medkit' ? 'Medkit' : 'Granata';
+    const idx = h.inv.indexOf(itemName);
+    if (idx === -1) return;
+    h.inv.splice(idx, 1);
+    if (type === 'medkit') {
+      const heal = rollDice('2d4+2');
+      h.hp = Math.min(h.maxHp, h.hp + heal);
+      addLog(`🩹 Usi Medkit: recuperati +${heal} PF!`, 'log-ok');
+    } else {
+      const dmg = rollDice('3d6');
+      c.hp = Math.max(0, c.hp - dmg);
+      addLog(`💣 Lanci Granata a Frammentazione: ${dmg} danni esplosivi!`, 'log-crit');
+    }
+    endPlayerTurn();
+  };
+
+  window.combatDodge = () => {
+    state.combat.dodging = true;
+    addLog(`🛡 Assumi posizione difensiva: il nemico attacca con Svantaggio!`, 'log-ok');
+    endPlayerTurn();
+  };
+
+  function endPlayerTurn() {
+    const c = state.combat;
+    if (c.hp <= 0) {
+      addLog(`🏆 ${c.name} ELIMINATO! (+${c.xp} XP)`, 'log-crit');
+      gainXp(c.xp);
+      const next = c.winNode;
+      state.combat = null;
+      goToNode(next);
+      return;
+    }
+    enemyTurn();
+  }
+
+  function enemyTurn() {
+    const c = state.combat, h = state.hero;
+    const dsBonusAtk = state.ds >= 5 ? 1 : 0;
+    const dsBonusDmg = state.ds >= 5 ? 2 : 0;
+    const r1 = roll(20), r2 = c.dodging ? roll(20) : 20;
+    const d = c.dodging ? Math.min(r1, r2) : r1;
+    c.dodging = false;
+
+    const tot = d + c.atk + dsBonusAtk;
+    const useSpecial = c.boss && c.turn % 2 === 0;
+    if (d === 20 || tot >= h.ac) {
+      const dmg = (useSpecial ? rollDice('2d8+3') : rollDice(c.dmg)) + dsBonusDmg;
+      h.hp = Math.max(0, h.hp - dmg);
+      addLog(`💢 ${c.name} usa ${useSpecial ? c.special : 'Attacco'}: ${tot} vs CA ${h.ac} → SUBISCI ${dmg} danni!`, 'log-fail');
+      if (useSpecial && c.key === 'centurion') addDS(1);
+    } else {
+      addLog(`🛡 ${c.name} attacca (${tot} vs CA ${h.ac}) → SCHIVATO!`, 'log-ok');
+    }
+
+    if (h.hp <= 0) {
+      state.combat = null;
+      goToNode('gameover');
+      return;
+    }
+    c.turn += 1;
+    renderCombat();
+    saveGame(false);
+  }
+
+  // =========================================================================
+  // 7. SALVATAGGIO CLOUD FIREBASE + FALLBACK LOCALE
+  // =========================================================================
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCn2IgIqVOrwG0fRwOTygP01q6eSG2REF8",
+    authDomain: "mutant-chronicles-5e.firebaseapp.com",
+    projectId: "mutant-chronicles-5e",
+    storageBucket: "mutant-chronicles-5e.firebasestorage.app",
+    messagingSenderId: "165318155652",
+    appId: "1:165318155652:web:2a767c8524782a63c9d1d1"
+  };
+
+  let db = null, uid = null;
+
+  async function initFirebase() {
+    if (!FIREBASE_CONFIG.apiKey) {
+      loadLocal();
+      return;
+    }
+    try {
+      const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+      const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
+      const { getFirestore, doc, setDoc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+
+      const app = initializeApp(FIREBASE_CONFIG);
+      const auth = getAuth(app);
+      db = { fs: getFirestore(app), doc, setDoc, getDoc };
+      const res = await signInAnonymously(auth);
+      uid = res.user.uid;
+      document.getElementById('cloudStatus').textContent = '☁️ Cloud Firebase Attivo';
+      document.getElementById('cloudStatus').style.color = '#4ade80';
+
+      const snap = await getDoc(doc(db.fs, 'artifacts', 'mc5e', 'users', uid, 'save', 'current'));
+      if (snap.exists()) {
+        state = snap.data();
+        if (state.started) { showGame(); goToNode(state.node); }
+      }
+    } catch (e) {
+      console.warn('Firebase fallback locale:', e);
+      loadLocal();
+    }
+  }
+
+  function loadLocal() {
+    const raw = localStorage.getItem('mc5e_save');
+    if (raw) {
+      try {
+        state = JSON.parse(raw);
+        if (state.started) { showGame(); goToNode(state.node); }
+      } catch {}
+    }
+  }
+
+  window.saveGame = async (notify) => {
+    localStorage.setItem('mc5e_save', JSON.stringify(state));
+    if (db && uid) {
+      try {
+        await db.setDoc(db.doc(db.fs, 'artifacts', 'mc5e', 'users', uid, 'save', 'current'), state);
+        if (notify) addLog('☁️ Partita salvata su Firebase Cloud!', 'log-ok');
+        return;
+      } catch (e) { console.warn(e); }
+    }
+    if (notify) addLog('💾 Partita salvata nel browser (locale).', 'log-ok');
+  };
+
+  window.resetGame = () => {
+    localStorage.removeItem('mc5e_save');
+    location.reload();
+  };
+
+  initCreator();
+  initFirebase();
+</script>
+</body>
+</html>
