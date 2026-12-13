@@ -125,6 +125,74 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
     }
+    /* BANNER ARTWORK */
+    .hero-banner, .scene-banner {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--brass-dim);
+      margin-bottom: 16px;
+      background: #0d1016;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+    }
+    .hero-banner img, .scene-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+      filter: contrast(1.06) saturate(0.95);
+    }
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,13,16,0.12) 0%, rgba(11,13,16,0.88) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px 16px;
+    }
+    .banner-caption {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    }
+    /* RITRATTO NEMICO IN COMBATTIMENTO */
+    .combat-header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .enemy-portrait {
+      width: 110px;
+      height: 130px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--crimson);
+      background: #0d1016;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
+    }
+    .enemy-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .combat-info {
+      flex: 1;
+      min-width: 0;
+    }
+    @media (max-width: 540px) {
+      .combat-header { flex-direction: column; align-items: stretch; }
+      .enemy-portrait { width: 100%; height: 180px; }
+    }
     .stat-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -354,6 +422,18 @@
   <main class="card">
     <!-- CREAZIONE PERSONAGGIO -->
     <section id="creatorView">
+      <div class="hero-banner">
+        <img
+          src="https://dhcwargamesblog.wordpress.com/wp-content/uploads/2014/03/battle_painting.jpg"
+          alt="Scontro tra truppe corporative"
+          referrerpolicy="no-referrer"
+          onerror="this.parentElement.style.display='none'"
+        />
+        <div class="banner-overlay">
+          <div class="banner-caption">1291 YC • Seconda Guerra della Legione Oscura</div>
+        </div>
+      </div>
+
       <h2>Reclutamento Operativo (MC3 → D&D 5e)</h2>
       <p style="color:var(--muted); font-size:0.92rem;">
         Scegli la tua Megacorporazione e Carriera Iconica. Le meccaniche usano il regolamento D&D 5e (d20 + modificatore + competenza +2).
@@ -393,24 +473,39 @@
 
     <!-- VISTA GIOCO -->
     <section id="gameView" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span id="sceneAct" class="badge">ATTO I</span>
-        <span id="dsWarning" class="badge badge-crimson hidden">⚠ SIMMETRIA ALTA: Nemici +1 TxC / +2 Danni</span>
+      <div class="scene-banner" id="sceneBannerWrap">
+        <img id="sceneImg" src="" alt="Scena ambientazione" referrerpolicy="no-referrer"
+             onerror="document.getElementById('sceneBannerWrap').classList.add('hidden')" />
+        <div class="banner-overlay">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="sceneAct" class="badge">ATTO I</span>
+            <span id="dsWarning" class="badge badge-crimson hidden">⚠ SIMMETRIA ALTA: Nemici +1 TxC / +2 Danni</span>
+          </div>
+          <h2 class="scene-title" id="sceneTitle" style="border:none; padding:0; margin:6px 0 0; text-shadow:0 2px 8px #000;"></h2>
+        </div>
       </div>
-      <h2 class="scene-title" id="sceneTitle"></h2>
+
       <div class="scene-text" id="sceneText"></div>
 
       <!-- BOX COMBATTIMENTO -->
       <div id="combatView" class="combat-box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="enName" style="color:#fca5a5; font-size:1.05rem;"></strong>
-          <span id="enAc" class="badge badge-crimson">CA 13</span>
+        <div class="combat-header">
+          <div class="enemy-portrait" id="enPortraitWrap">
+            <img id="enImg" src="" alt="Nemico Legione Oscura" referrerpolicy="no-referrer"
+                 onerror="document.getElementById('enPortraitWrap').classList.add('hidden')" />
+          </div>
+          <div class="combat-info">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong id="enName" style="color:#fca5a5; font-size:1.1rem;"></strong>
+              <span id="enAc" class="badge badge-crimson">CA 13</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-label"><span>PF Nemico</span><span id="enHpText">0/0</span></div>
+              <div class="bar"><div id="enHpBar" class="bar-fill enemy-fill" style="width:100%"></div></div>
+            </div>
+            <div id="enTelegraph" style="font-size:0.86rem; color:var(--gold); margin-top:6px;"></div>
+          </div>
         </div>
-        <div class="bar-wrap">
-          <div class="bar-label"><span>PF Nemico</span><span id="enHpText">0/0</span></div>
-          <div class="bar"><div id="enHpBar" class="bar-fill enemy-fill" style="width:100%"></div></div>
-        </div>
-        <div id="enTelegraph" style="font-size:0.86rem; color:var(--gold); margin-top:6px;"></div>
 
         <div class="combat-actions">
           <button class="btn-primary" onclick="combatAttack(false)">🔫 Attacca</button>
@@ -434,6 +529,19 @@
 </div>
 
 <script type="module">
+  // =========================================================================
+  // 0. ARTWORK PULITI SENZA LOGHI O SCRITTE
+  // =========================================================================
+  const ART = {
+    battle: 'https://dhcwargamesblog.wordpress.com/wp-content/uploads/2014/03/battle_painting.jpg',
+    luna: 'https://static.wikia.nocookie.net/mutantchronicles/images/7/70/LunaCity.jpg/revision/latest?cb=20230309111131',
+    legion: 'https://heroicsignatures.com/wp-content/uploads/2025/04/dark-legion-scaled.jpg',
+    nero: 'https://cdnb.artstation.com/p/assets/images/images/001/662/593/large/dominik-kasprzycki-nero-fb.jpg?1450361713',
+    necromutant: 'https://static.wikia.nocookie.net/mutantchronicles/images/e/ef/Necromutant-Mutant_Chronicles_001.jpg/revision/latest?cb=20160408171757',
+    razide: 'https://cdnb.artstation.com/p/assets/images/images/028/111/003/large/karl-ingvarsson-razid.jpg?1593516529',
+    centurion: 'https://static.wikia.nocookie.net/mutantchronicles/images/6/61/Centurion-Mutant_Chronicles_001.jpg/revision/latest?cb=20160408172118'
+  };
+
   // =========================================================================
   // 1. REGOLE MC3 -> D&D 5E
   // =========================================================================
@@ -461,10 +569,10 @@
   };
 
   const ENEMIES = {
-    heretic: { name: 'Eretico di Algeroth', hp: 22, ac: 12, atk: 4, dmg: '1d6+2', xp: 150, special: 'Raffica Corrotta (1d8+2)' },
-    necromutant: { name: 'Necromutante', hp: 30, ac: 13, atk: 5, dmg: '1d8+3', xp: 200, special: 'Fucile Kratach (2d6+2)' },
-    razide: { name: 'Razide Corazzato (Mid-Boss)', hp: 52, ac: 15, atk: 6, dmg: '1d10+3', xp: 400, special: 'Scarica di Nazgaroth (2d8+3)', boss: true },
-    centurion: { name: 'Centurione di Algeroth (Boss)', hp: 72, ac: 16, atk: 7, dmg: '1d12+4', xp: 600, special: 'Ondata di Simmetria Oscura (3d6 +1 Simmetria)', boss: true }
+    heretic: { name: 'Eretico di Algeroth', hp: 22, ac: 12, atk: 4, dmg: '1d6+2', xp: 150, special: 'Raffica Corrotta (1d8+2)', img: ART.legion },
+    necromutant: { name: 'Necromutante', hp: 30, ac: 13, atk: 5, dmg: '1d8+3', xp: 200, special: 'Fucile Kratach (2d6+2)', img: ART.necromutant },
+    razide: { name: 'Razide Corazzato (Mid-Boss)', hp: 52, ac: 15, atk: 6, dmg: '1d10+3', xp: 400, special: 'Scarica di Nazgaroth (2d8+3)', boss: true, img: ART.razide },
+    centurion: { name: 'Centurione di Algeroth (Boss)', hp: 72, ac: 16, atk: 7, dmg: '1d12+4', xp: 600, special: 'Ondata di Simmetria Oscura (3d6 +1 Simmetria)', boss: true, img: ART.centurion }
   };
 
   // =========================================================================
@@ -474,6 +582,7 @@
     start: {
       act: 'ATTO I — THE NINES',
       title: 'Pioggia Acida sul Settore Nove',
+      img: ART.luna,
       text: `Luna City, 1291 YC. La pioggia acida batte sui neon sbiaditi di The Nines mentre la radio gracchia un codice rosso del Cartello: una cellula eretica di Algeroth ha violato un magazzino sigillato della Fratellanza.\n\nDavanti a te, il portellone blindato del Magazzino 14 è socchiuso. Dall'interno filtra un ronzio metallico innaturale e odore di ozono bruciato.`,
       choices: [
         { label: 'Ispeziona le tracce di Simmetria Oscura [SAG CD 12]', check: { stat: 'SAG', dc: 12 }, ok: 'clues_ok', fail: 'clues_fail' },
@@ -484,8 +593,9 @@
     clues_ok: {
       act: 'ATTO I — THE NINES',
       title: 'Il Sigillo Spezzato',
+      img: ART.luna,
       text: `Riconosci subito i segni: non è un semplice furto corporativo. Sul metallo sono incise rune di Algeroth e i cavi elettrici si contorcono come serpenti.\n\nIndividui un passaggio sopraelevato che ti permette di cogliere di sorpresa l'eretico di guardia. (+100 XP, +1 Munizioni Benedette)`,
-      onEnter: (s) => { gainXp(100); addItem('Munizioni Benedette'); },
+      onEnter: () => { gainXp(100); addItem('Munizioni Benedette'); },
       choices: [
         { label: 'Scendi in combattimento contro l\'Eretico di Algeroth', combat: 'heretic', win: 'act1_after' }
       ]
@@ -493,6 +603,7 @@
     clues_fail: {
       act: 'ATTO I — THE NINES',
       title: 'Sussurri nel Metallo',
+      img: ART.luna,
       text: `Ti chini troppo vicino al sigillo corrotto: una scarica di Simmetria Oscura ti attraversa la mente (+1 Simmetria Oscura). Un Eretico di Algeroth ti sente e apre il fuoco!`,
       onEnter: () => addDS(1),
       choices: [
@@ -502,6 +613,7 @@
     hack_ok: {
       act: 'ATTO I — THE NINES',
       title: 'Accesso al Terminale',
+      img: ART.luna,
       text: `Disattivi le torrette di sicurezza e scarichi la mappa dei tunnel verso l'Undercity. Trovi anche un Medkit d'emergenza nell'armadietto. (+100 XP, +1 Medkit)`,
       onEnter: () => { gainXp(100); addItem('Medkit'); },
       choices: [
@@ -511,6 +623,7 @@
     hack_fail: {
       act: 'ATTO I — THE NINES',
       title: 'Infezione Digitale',
+      img: ART.luna,
       text: `Lo schermo esplode in scintille cremisi: la Simmetria Oscura ha infettato il terminale (+1 Simmetria Oscura). L'allarme richiama un Necromutante!`,
       onEnter: () => addDS(1),
       choices: [
@@ -520,6 +633,7 @@
     ambush: {
       act: 'ATTO I — THE NINES',
       title: 'Irruzione Diretta',
+      img: ART.luna,
       text: `Entri con l'arma spianata. Due sagome si voltano tra le casse: un Eretico di Algeroth solleva il fucile mentre un altro fugge verso i condotti dell'Undercity.`,
       choices: [
         { label: 'Elimina l\'Eretico di Algeroth', combat: 'heretic', win: 'act1_after' }
@@ -528,6 +642,7 @@
     act1_after: {
       act: 'ATTO II — UNDERCITY & CATTEDRALE',
       title: 'Discesa nell\'Undercity',
+      img: ART.legion,
       text: `Sconfitta la guardia, recuperi un datapad criptato: il culto sta aprendo un micro-portale verso Nero nei sotterranei sotto la Cattedrale della Fratellanza.\n\nPrima di scendere, un agente del Cartello ti lascia una cassa di potenziamenti tattici. Scegli il tuo equipaggiamento speciale:`,
       onEnter: () => gainXp(150),
       choices: [
@@ -539,6 +654,7 @@
     undercity_gate: {
       act: 'ATTO II — UNDERCITY & CATTEDRALE',
       title: 'Il Guardiano delle Fogne',
+      img: ART.legion,
       text: `I tunnel dell'Undercity puzzano di ruggine e carne bruciata. Davanti alla camera del generatore si erge una massa biomeccanica alta quasi tre metri: un Razide Corazzato di Algeroth, con un cannone Nazgaroth innestato nel braccio.`,
       choices: [
         { label: 'Tenta un aggiramento furtivo per ottenere vantaggio [DES CD 14]', check: { stat: 'DES', dc: 14 }, ok: 'razide_ambush', fail: 'razide_fight' },
@@ -548,6 +664,7 @@
     razide_ambush: {
       act: 'ATTO II — UNDERCITY & CATTEDRALE',
       title: 'Colpo alle Spalle',
+      img: ART.legion,
       text: `Scivoli tra le tubature e piazzi una carica sul giunto dorsale del Razide prima che si volti! Il mostro inizia lo scontro già ferito (-12 PF) e guadagni +1 Punto Cronaca.`,
       onEnter: () => { state.hero.cp = Math.min(3, state.hero.cp + 1); },
       choices: [
@@ -557,6 +674,7 @@
     razide_fight: {
       act: 'ATTO II — UNDERCITY & CATTEDRALE',
       title: 'Scoperto!',
+      img: ART.legion,
       text: `Un tubo cede sotto il tuo stivale. Il Razide ruota il torso metallico e apre il fuoco!`,
       choices: [
         { label: 'Combatti il Razide Corazzato!', combat: 'razide', win: 'act3_portal' }
@@ -565,6 +683,7 @@
     act3_portal: {
       act: 'ATTO III — IL PORTALE DI NERO',
       title: 'La Camera del Sigillo',
+      img: ART.nero,
       text: `Oltre il cadavere fumante del Razide si apre una cripta gotica sotto la Cattedrale. Al centro, un vortice cremisi pulsa tra obelischi di ferro: è un Portale di Nero.\n\nUn Centurione della Legione Oscura, avvolto in un'armatura di carne e acciaio, solleva la sua lama runica. "L'umanità è già cenere, mortale."`,
       onEnter: () => { addItem('Medkit'); },
       choices: [
@@ -575,6 +694,7 @@
     portal_weak: {
       act: 'ATTO III — IL PORTALE DI NERO',
       title: 'Risonanza Inversa',
+      img: ART.nero,
       text: `Inverti la polarità dei generatori! Un'onda d'urto indebolisce il Centurione (-15 PF) e riduce la Simmetria Oscura (-2).`,
       onEnter: () => addDS(-2),
       choices: [
@@ -584,6 +704,7 @@
     portal_boss: {
       act: 'ATTO III — IL PORTALE DI NERO',
       title: 'L\'Ira di Algeroth',
+      img: ART.nero,
       text: `I pilastri rilasciano una scarica oscura (+1 Simmetria Oscura). Non resta che la forza delle armi!`,
       onEnter: () => addDS(1),
       choices: [
@@ -593,6 +714,7 @@
     ending_select: {
       act: 'EPILOGO',
       title: 'Il Destino del Portale',
+      img: ART.nero,
       text: `Il Centurione crolla in ginocchio, l'armatura squarciata. Il Portale di Nero è instabile e sta per collassare — ma al suo interno pulsa un nucleo di tecnologia proibita pre-Caduta. Hai pochi secondi per decidere:`,
       choices: [
         { label: 'Distruggi il Portale con tutte le cariche (Finale: Eroe della Luce)', next: 'end_light' },
@@ -603,24 +725,28 @@
     end_light: {
       act: 'FINALE — EROE DELLA LUCE',
       title: 'Luna City Respira Ancora',
+      img: ART.battle,
       text: `L'esplosione sigilla per sempre la breccia. Quando riemergi sotto la pioggia acida di The Nines, le campane della Cattedrale suonano a distesa. Il tuo nome viene inciso negli archivi segreti del Cartello come autentico Doomtrooper.\n\nVITTORIA!`,
       choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
     },
     end_corp: {
       act: 'FINALE — AGENTE CORPORATIVO',
       title: 'Il Prezzo del Potere',
+      img: ART.luna,
       text: `Sigilli il nucleo in una valigetta schermata prima del crollo. La tua Megacorporazione ti ricopre di crediti e promozioni, ma la notte senti ancora il ronzio di Nero provenire dal caveau...\n\nVITTORIA CORPORATIVA!`,
       choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
     },
     end_heretic: {
       act: 'FINALE — CADUTA NELL\'ERESIA',
       title: 'Il Nuovo Apostolo',
+      img: ART.nero,
       text: `Tocchi il nucleo a mani nude. La Simmetria Oscura ti avvolge come un mantello di ferro liquido. Non sei più un servo delle Corporazioni: ora Luna City tremerà al tuo passaggio.\n\nFINALE OSCURO SBLOCCATO!`,
       choices: [{ label: '↻ Gioca una nuova campagna', effect: () => resetGame() }]
     },
     gameover: {
       act: 'CADUTO IN AZIONE',
       title: 'Inghiottito dall\'Oscurità',
+      img: ART.legion,
       text: `Le tue ferite sono troppo gravi. Mentre la vista si oscura, il ronzio della Simmetria Oscura copre ogni altro suono su Luna City.\n\nLa missione è fallita, ma un altro Operativo prenderà il tuo posto.`,
       choices: [{ label: '↻ Crea un nuovo Operativo', effect: () => resetGame() }]
     }
@@ -840,6 +966,13 @@
     document.getElementById('sceneTitle').textContent = n.title;
     document.getElementById('sceneText').textContent = n.text;
 
+    const bannerWrap = document.getElementById('sceneBannerWrap');
+    const sceneImg = document.getElementById('sceneImg');
+    if (n.img) {
+      bannerWrap.classList.remove('hidden');
+      sceneImg.src = n.img;
+    }
+
     const cBox = document.getElementById('choicesBox');
     cBox.innerHTML = '';
     n.choices.forEach(ch => {
@@ -898,6 +1031,7 @@
       xp: tpl.xp,
       special: tpl.special,
       boss: !!tpl.boss,
+      img: tpl.img || ART.legion,
       winNode,
       turn: 1,
       dodging: false
@@ -915,6 +1049,14 @@
     document.getElementById('enAc').textContent = `CA ${c.ac}`;
     document.getElementById('enHpText').textContent = `${c.hp}/${c.maxHp}`;
     document.getElementById('enHpBar').style.width = `${Math.max(0, (c.hp / c.maxHp) * 100)}%`;
+
+    const pWrap = document.getElementById('enPortraitWrap');
+    const enImg = document.getElementById('enImg');
+    if (c.img) {
+      pWrap.classList.remove('hidden');
+      enImg.src = c.img;
+    }
+
     document.getElementById('enTelegraph').textContent = (c.boss && c.turn % 2 === 0)
       ? `⚠ ATTACCO CARICATO: Al prossimo turno userà ${c.special}!`
       : `Turno ${c.turn} — Scegli la tua azione tattica.`;
