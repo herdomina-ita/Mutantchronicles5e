@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sala d'Armi · Mutant Chronicles</title>
+<style>
+:root{--bg:#171513;--pan:#211e1a;--pan2:#2a2621;--line:#3a342c;--ink:#ece4d6;--soft:#a99f8f;--acc:#f08a4b;--gold:#d9b25a;--ok:#7fbf6a;--bad:#e2604a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.vbtn{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.vbtn:hover{border-color:var(--gold)}
+.vbtn.on{background:var(--acc);border-color:var(--acc);color:#1b130d;font-weight:700}
+.vinv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px}
+.vinv .box{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(480px,100%);color:var(--ink)}
+.vinv h2{margin:0 0 8px;font-size:21px}.vinv input{width:100%;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);padding:0 10px;font-size:14px;margin:8px 0}
+.vinv ol{margin:10px 0;padding-left:20px;color:var(--soft);font-size:14px;line-height:1.5}
+.vbtn.pri{background:var(--acc);border-color:var(--acc);color:#1b130d;font-weight:700}
+.vbtn.sm{min-height:32px;padding:0 9px;font-size:14px}
+.vbtn:focus-visible,.vtok:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],input[type=number],input:not([type]),select,textarea{min-height:40px;border-radius:9px;border:1px solid var(--line);background:#1c1916;padding:0 10px;width:100%}
+textarea{padding:8px 10px;min-height:70px}
+label{font-size:13px;color:var(--soft);display:block;margin:8px 0 3px}
+.muted{color:var(--soft)}
+h2{font-family:Georgia,serif;margin:0 0 8px}
+h3{font-family:Georgia,serif;font-size:18px;margin:14px 0 6px;color:var(--gold)}
+
+
+.mcpool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 10px;background:#120e0b;border-bottom:1px solid var(--line,#3a3226);font-size:14px}
+.mcpool .mcp{display:inline-flex;gap:4px;align-items:center;background:rgba(255,255,255,.04);border:1px solid #3a3226;border-radius:999px;padding:2px 4px 2px 10px}
+.mcpool .mcp b{color:#ffd27a;font-size:16px;min-width:1.2em;text-align:center}.mcpool .mcp.ds b{color:#e2604a}.mcpool .vbtn.sm{min-height:30px;padding:0 9px}
+.mcsheet h3{margin:14px 0 6px;font-size:16px;color:#e2b860}.mcsheet label{font-size:13px}
+.mcgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 10px}.mcgrid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px 8px}
+.mcattr{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.mca{display:flex;flex-direction:column;gap:2px;font-size:12px}.mca span{color:#cbbd9f}.mca input{text-align:center;font-weight:700}
+.mcsk{display:flex;flex-direction:column;gap:2px}.mcskh,.mcskr{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 34px 54px 40px;gap:4px;align-items:center}.mcskh{font-size:11px;color:#a99f8f}
+.mcskr{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.mcskr.on>span:first-child{color:#f3e3c1;font-weight:600}.mcskr small{color:#8f8573;font-weight:400}.mcskr input{min-height:34px;padding:0 4px;text-align:center}.mcskr input[type=checkbox]{width:20px;min-height:20px;margin:auto}.mcskr b{text-align:center}
+.mcfer .mcr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:3px 0}.mcfer .mcr>span:first-child{min-width:110px;font-size:13px}
+.mcbox{display:inline-flex;gap:3px;flex-wrap:wrap}.mcbox button{width:22px;height:22px;min-height:22px;padding:0;border-radius:4px;border:1px solid #8f8573;background:#1d1915;cursor:pointer}.mcbox button.x{background:#a8321f;border-color:#e2604a}.mcbox button.x::after{content:'✕';color:#fff;font-size:12px;line-height:20px}
+.mcw{border:1px solid #3a3226;border-radius:10px;padding:8px;margin:6px 0;background:rgba(255,255,255,.02)}
+.mcris{border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(95,191,79,.12);border:1px solid rgba(95,191,79,.4)}.mcris.ko{background:rgba(226,96,74,.12);border-color:rgba(226,96,74,.45)}
+.mcck{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0}.mcck input{width:auto;min-height:0}
+.mcdlg .box h2{margin-top:0}
+
+body{background:radial-gradient(1200px 500px at 80% -10%,#3a1a12 0%,transparent 60%),var(--bg)}
+#sroot{max-width:980px;margin:0 auto;padding:16px 14px 90px}
+.shead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.shead>div{flex:1}.shead small{color:var(--soft);letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.shead h1{font-family:Georgia,serif;font-size:32px;margin:0;color:var(--gold)}.sfis{display:flex;gap:6px;align-items:center;margin:0;font-size:14px;color:var(--ink)}.sfis input{width:auto;min-height:0}
+.stabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.stabs button{flex:0 0 auto;min-height:42px;padding:0 14px;border-radius:10px 10px 0 0;border:1px solid transparent;background:none;color:var(--soft);font-weight:600}
+.stabs button.on{color:var(--ink);border-color:var(--line);border-bottom-color:var(--bg);background:var(--pan)}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vrow>select,.vrow>input{flex:1;min-width:180px}
+.scard{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.scard>summary{cursor:pointer;font-weight:700;color:var(--gold)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:10px 0}
+.scardb{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}
+button.scardb:hover,.scardb.on{border-color:var(--acc)}.scardb small{color:var(--soft);font-size:13px}.scardb .vbtn{margin-top:6px}
+.sul{padding-left:20px;line-height:1.55}.sul li{margin:4px 0}.sguida{line-height:1.55}
+.stab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--gold);font-weight:600}
+.slog{position:fixed;right:12px;bottom:12px;width:min(340px,calc(100% - 24px));max-height:40vh;overflow:auto;background:rgba(20,17,14,.96);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;z-index:40}
+.slog p{margin:6px 0 0;border-top:1px solid var(--line);padding-top:6px}.slog span{color:var(--gold)}
+.stoast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--pan2);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;z-index:90}
+</style>
+</head>
+<body>
+<div id="sroot"><p style="padding:20px">Apro la Sala d'Armi…</p></div>
+<script>
+// ===== Mutant Chronicles 3ª edizione (sistema 2d20): dati e calcoli delle regole =====
+// Solo meccaniche e riassunti scritti per questo tavolo: per il testo completo serve il manuale.
+const MC = (() => {
+  const A = [['for', 'Forza'], ['fis', 'Fisico'], ['agi', 'Agilità'], ['cons', 'Consapevolezza'], ['coo', 'Coordinazione'], ['int', 'Intelligenza'], ['men', 'Forza mentale'], ['per', 'Personalità']];
+  const AN = Object.fromEntries(A);
+  // [chiave, nome, caratteristica, abilità madre (se avanzata)]
+  const SK = [
+    ['acro', 'Acrobazia', 'agi', ''], ['anim', 'Addestrare animali', 'per', ''], ['atle', 'Atletica', 'for', ''], ['mischia', 'Corpo a corpo', 'agi', ''],
+    ['comando', 'Comando', 'per', 'persu'], ['istr', 'Istruzione', 'int', ''], ['artig', 'Artiglieria', 'coo', 'dist'], ['pesanti', 'Armi pesanti', 'coo', 'dist'],
+    ['intuito', 'Intuito', 'cons', 'osserv'], ['stile', 'Stile di vita', 'per', ''], ['lingue', 'Lingue', 'int', 'istr'], ['mecc', 'Meccanica', 'int', ''],
+    ['medic', 'Medicina', 'int', 'cure'], ['mistic', 'Misticismo', 'men', 'volonta'], ['osserv', 'Osservazione', 'cons', ''], ['persu', 'Persuasione', 'per', ''],
+    ['pilot', 'Pilotare', 'coo', ''], ['psico', 'Psicoterapia', 'int', 'cure'], ['dist', 'Armi a distanza', 'coo', ''], ['resist', 'Resistenza', 'fis', ''],
+    ['scienze', 'Scienze', 'int', 'istr'], ['spazio', 'Spazio', 'coo', 'pilot'], ['furt', 'Furtività', 'agi', ''], ['sopr', 'Sopravvivenza', 'int', ''],
+    ['ladro', 'Furto e scasso', 'cons', ''], ['cure', 'Primo soccorso', 'int', ''], ['inerme', 'Combattimento disarmato', 'agi', 'mischia'], ['vuoto', 'Vuoto', 'int', 'sopr'],
+    ['volonta', 'Volontà', 'men', '']];
+  const SKM = Object.fromEntries(SK.map(s => [s[0], s]));
+  // campi di competenza dei PNG
+  const F = [['comb', 'Combattimento', ['mischia', 'artig', 'pesanti', 'dist', 'inerme']], ['temp', 'Tempra', ['resist', 'sopr', 'vuoto', 'volonta', 'mistic']],
+    ['mov', 'Movimento', ['acro', 'atle', 'pilot', 'spazio', 'furt']], ['sens', 'Sensi', ['intuito', 'osserv']], ['soc', 'Sociale', ['anim', 'comando', 'stile', 'persu']],
+    ['tec', 'Tecnico', ['istr', 'lingue', 'mecc', 'medic', 'psico', 'scienze', 'ladro', 'cure']]];
+  const FN = Object.fromEntries(F.map(f => [f[0], f[1]]));
+  const campoDi = sk => (F.find(f => f[2].includes(sk)) || F[0])[0];
+  const LOC = [['testa', 'Testa', 1, 2], ['bd', 'Braccio destro', 3, 5], ['bs', 'Braccio sinistro', 6, 8], ['torso', 'Torso', 9, 14], ['gd', 'Gamba destra', 15, 17], ['gs', 'Gamba sinistra', 18, 20]];
+  const LOCN = Object.fromEntries(LOC.map(l => [l[0], l[1]]));
+  const locDa = n => (LOC.find(l => n >= l[2] && n <= l[3]) || LOC[3])[0];
+  const zonaSoak = l => l === 'bd' || l === 'bs' ? 'braccia' : l === 'gd' || l === 'gs' ? 'gambe' : l;
+  // ferite di partenza per Fisico + Forza: [soglia minima, testa, torso, braccia, gambe, gravi, critiche]
+  const FER = [[0, 2, 5, 2, 3, 4, 2], [10, 2, 6, 2, 4, 4, 2], [12, 2, 6, 3, 4, 5, 3], [14, 3, 7, 3, 5, 5, 3], [16, 3, 7, 4, 5, 6, 3], [18, 3, 8, 4, 6, 6, 4],
+    [20, 4, 8, 5, 6, 7, 4], [22, 4, 9, 5, 7, 7, 4], [24, 4, 9, 6, 7, 8, 5], [26, 5, 10, 6, 8, 8, 5], [28, 5, 10, 7, 8, 9, 5], [30, 5, 11, 7, 9, 9, 6]];
+  function ferite(fis, forza){ const s = (Number(fis) || 0) + (Number(forza) || 0); let r = FER[0]; for (const x of FER) if (s >= x[0]) r = x; return {testa: r[1], torso: r[2], braccia: r[3], gambe: r[4], ser: r[5], cri: r[6]}; }
+  const bonusDanni = v => { v = Number(v) || 0; return v <= 8 ? 0 : v === 9 ? 1 : v <= 11 ? 2 : v <= 13 ? 3 : v <= 15 ? 4 : 5; };
+  // terrore (Dread): 1 · 2 · 3 · 4 · 5 caselle per riga; ogni riga allarga di uno l'intervallo delle Ripercussioni
+  const repDaTerrore = d => { d = Number(d) || 0; return d <= 1 ? 20 : d <= 3 ? 19 : d <= 6 ? 18 : d <= 10 ? 17 : 16; };
+  const TERR_LIV = d => { d = Number(d) || 0; return d <= 1 ? '' : d <= 3 ? 'Turbamento lieve (D1)' : d <= 6 ? 'Turbamento grave (D2)' : d <= 10 ? 'Sopraffatto (D3)' : 'Stupore (D4)'; };
+  const DIFF = ['Semplice (D0)', 'Media (D1)', 'Impegnativa (D2)', 'Ardua (D3)', 'Terribile (D4)', 'Epica (D5)'];
+  const PORTATA = [['R', 'Contatto'], ['C', 'Vicina'], ['M', 'Media'], ['L', 'Lunga'], ['E', 'Estrema']];
+  const PORTN = Object.fromEntries(PORTATA);
+  const MODI = {'': 'Nessuno', semi: 'Semiautomatica', raffica: 'Raffica', auto: 'Automatica', mun: 'Munizione'};
+  const MODORIC = {semi: 1, raffica: 2, auto: 3, mun: 1};
+  // qualità delle armi: [nome, ha un valore X, riassunto]
+  const QUAL = [
+    ['Perforante', 1, 'Ignora X punti di Assorbimento per ogni icona della Simmetria Oscura (DSI) uscita nei danni.'],
+    ['Feroce', 1, '+X danni per ogni DSI uscita nei danni.'],
+    ['Diffusione', 1, 'Per ogni DSI, colpisce X zone in più con metà dei danni (per difetto).'],
+    ['Esplosione', 0, 'Con lo Slancio colpisce altri bersagli vicini; include Diffusione 1.'],
+    ['Getto', 0, 'Fiotto di fiamme o liquido: ignora le coperture, non oltre la portata Media; funziona come un\'esplosione ravvicinata.'],
+    ['Incendiaria', 1, 'Il bersaglio prende fuoco per tanti round quante sono le DSI: X danni a fine turno senza armatura e 1 ferita mentale.'],
+    ['Raccapricciante', 0, 'Sanguinamento per tanti round quante sono le DSI.'],
+    ['Stordente', 0, 'Con almeno una DSI il bersaglio è Barcollante per un round per DSI.'],
+    ['Atterrante', 0, 'Con almeno una DSI il bersaglio cade prono, salvo una prova di Atletica con difficoltà pari alle DSI.'],
+    ['Tossica', 1, 'Con almeno una DSI il veleno resta: a ogni turno prova di Resistenza o 1+X dadi di danni senza armatura.'],
+    ['Spezzamente', 0, 'Con almeno una DSI il bersaglio subisce un assalto mentale con difficoltà pari alle DSI.'],
+    ['Terrificante', 0, 'Un punto di terrore per ogni DSI.'],
+    ['Corrotta', 1, 'Corruzione pari a X per ogni DSI.'],
+    ['Immonda', 0, 'Ogni DSI conta come una ferita grave difficile da curare.'],
+    ['Pia', 1, 'Contro eretici e creature della Legione Oscura vale come Feroce X.'],
+    ['Implacabile', 1, 'Dopo «Sfruttare un punto debole» ottiene Feroce X e Perforante X.'],
+    ['Contraccolpo', 1, 'Per ogni DSI chi spara subisce X danni a una zona a caso, senza armatura.'],
+    ['Non letale', 0, 'Non ferisce: conta solo le DSI (sempre almeno una).'],
+    ['Ravvicinata', 0, 'Arma da fuoco usabile anche a contatto senza penalità.'],
+    ['Duello', 0, '+1 Slancio per attaccare o parare in corpo a corpo.'],
+    ['Parata', 1, 'Quando para ottiene X di Assorbimento in corpo a corpo fino al suo prossimo turno.'],
+    ['Difesa totale', 1, 'Para e protegge anche dai colpi a distanza; Assorbimento X.'],
+    ['Lunga portata', 0, 'Il primo attacco in mischia contro chi la impugna è più difficile di un grado.'],
+    ['Nascosta', 1, 'Facile da nascondere: trovarla richiede Osservazione con difficoltà X.'],
+    ['Ingombrante', 0, 'Difficoltà +2 e Ripercussioni da 19 finché non si prende posizione (Appoggiarsi).'],
+    ['Sbilanciata', 0, 'A una mano solo con Forza 9 o più, altrimenti a due mani.'],
+    ['Munizioni speciali', 0, 'Usando una ricarica si ottiene la qualità indicata.']];
+  const QN = Object.fromEntries(QUAL.map(q => [q[0].toLowerCase(), q]));
+  // legge «Perforante 1, Diffusione 2, Stordente» → {perforante: 1, diffusione: 2, stordente: 1}
+  function qualita(s){ const o = {}; for (const p of String(s || '').split(/[,;]/)) { const m = p.trim().match(/^(.+?)\s*(\d+)?$/); if (!m || !m[1]) continue; o[m[1].trim().toLowerCase()] = Number(m[2] || 1); } return o; }
+  // stati (condizioni) di Mutant Chronicles: [nome, icona, colore, riassunto]
+  const STATI = [
+    ['Sanguinamento', '🩸', '#c0392b', 'All\'inizio di ogni suo turno segna una ferita grave (se finite, una critica).'],
+    ['In fiamme', '🔥', '#e67e22', 'A fine turno danni senza armatura a una zona a caso e 1 ferita mentale.'],
+    ['Accecato', '🕶️', '#555', '+2 Terrore; le prove che richiedono la vista sono più difficili di due gradi.'],
+    ['Stordito', '💫', '#c0a040', 'Tutte le prove più difficili di un grado.'],
+    ['Confuso', '🌀', '#8e44ad', 'A inizio turno prova di Volontà D2 o perde il turno.'],
+    ['Scosso', '😨', '#7f8c8d', 'Competenza e Focus ridotti di 1 per grado.'],
+    ['Barcollante', '🤕', '#d35400', 'Per un\'azione standard deve pagare 1 punto di Simmetria Oscura.'],
+    ['Terrorizzato', '😱', '#6c3483', 'Fobia: prove legate alla paura +2 difficoltà, terrore e ferite mentali vicino all\'oggetto.'],
+    ['Ferito gravemente', '🩹', '#b9770e', 'Agisce per ultimo nel round, salvo pagare 1 Simmetria Oscura.'],
+    ['Ferito critico', '☠️', '#922b21', 'Agisce per ultimo ed è sempre Barcollante.'],
+    ['Prono', '⬇️', '#566573', 'Si muove solo strisciando; bersaglio più piccolo per chi spara da lontano.'],
+    ['Privo di sensi', '💤', '#34495e', 'Non può agire.'],
+    ['Avvelenato', '🧪', '#27ae60', 'Prove di Resistenza a ogni turno contro il veleno.'],
+    ['In copertura', '🧱', '#7d6608', 'Copertura leggera (2 dadi) o pesante (4 dadi) di Assorbimento.'],
+    ['Appoggiato', '📐', '#2874a6', 'Ha preso posizione: niente penalità per le armi ingombranti.'],
+    ['Fuoco di copertura', '🎯', '#a93226', 'Gli attacchi contro chi è coperto sono più difficili di un grado.']];
+  // tabella delle ferite critiche (d20 + ferite critiche segnate): riassunti
+  const CRITICHE = [[2, 'Niente azione standard nel prossimo turno.'], [4, 'Dolore alla zona colpita: testa → niente azione standard; braccio → lascia cadere ciò che tiene; gamba → cade prono.'],
+    [6, 'Senza fiato: movimento più difficile e non può parlare finché non si riprende.'], [8, 'Vulnerabile: +1 danno a ogni attacco subìto finché non si riprende.'],
+    [10, 'Stordito finché non si riprende.'], [12, 'Sanguinamento.'], [13, 'Trauma: perde tante ferite mentali quante critiche segnate da questo attacco.'], [14, 'Terrorizzato.'],
+    [15, 'Stordito finché qualcuno non riesce in una prova di Primo soccorso D2.'], [16, 'Zona inutilizzabile finché non riesce una prova di Medicina D2; testa o torso: privo di sensi.'],
+    [17, 'Zona maciullata: persa se non curata entro la fine della scena; testa o torso: Sanguinamento.'], [18, 'Ogni azione standard costa un punto Cronaca.'],
+    [19, 'Perde i sensi: muore se non curato entro la fine del suo prossimo turno.'], [99, 'Muore.']];
+  const critica = n => (CRITICHE.find(c => n <= c[0]) || CRITICHE[CRITICHE.length - 1])[1];
+  const TRAUMA = ['Stordito', 'Disperato (+1 Terrore)', 'Confuso', 'Scosso', 'Barcollante', 'Terrorizzato'];
+  // armi di esempio (valori indicativi per cominciare: copia dal manuale quelli esatti delle armi che usi)
+  const ARMI = [
+    {n: 'Pistola leggera', t: 'd', rng: 'C', x: 1, y: 3, mode: 'semi', size: '1H', q: 'Ravvicinata'},
+    {n: 'Pistola pesante', t: 'd', rng: 'C', x: 1, y: 4, mode: 'semi', size: 'Sbilanciata', q: 'Perforante 1, Ravvicinata'},
+    {n: 'Mitraglietta', t: 'd', rng: 'C', x: 1, y: 4, mode: 'raffica', size: '1H', q: 'Ravvicinata, Diffusione 1'},
+    {n: 'Fucile d\'assalto', t: 'd', rng: 'M', x: 1, y: 5, mode: 'raffica', size: '2H', q: 'Diffusione 1'},
+    {n: 'Fucile a pompa', t: 'd', rng: 'C', x: 1, y: 5, mode: 'semi', size: '2H', q: 'Diffusione 1, Atterrante'},
+    {n: 'Fucile di precisione', t: 'd', rng: 'L', x: 2, y: 5, mode: 'mun', size: '2H', q: 'Perforante 2, Implacabile 2'},
+    {n: 'Mitragliatrice pesante', t: 'p', rng: 'L', x: 2, y: 6, mode: 'auto', size: '2H', q: 'Diffusione 2, Ingombrante'},
+    {n: 'Lanciafiamme', t: 'p', rng: 'C', x: 1, y: 5, mode: 'mun', size: '2H', q: 'Getto, Incendiaria 3'},
+    {n: 'Lanciarazzi', t: 'p', rng: 'L', x: 3, y: 6, mode: 'mun', size: '2H', q: 'Esplosione, Perforante 2, Ingombrante'},
+    {n: 'Granata a frammentazione', t: 'd', rng: 'M', x: 1, y: 5, mode: 'mun', size: '1H', q: 'Esplosione'},
+    {n: 'Coltello da combattimento', t: 'm', rng: 'R', x: 1, y: 3, mode: '', size: '1H', q: 'Perforante 1, Nascosta 1'},
+    {n: 'Spada', t: 'm', rng: 'R', x: 1, y: 4, mode: '', size: '1H', q: 'Parata 1'},
+    {n: 'Spadone / ascia pesante', t: 'm', rng: 'R', x: 2, y: 5, mode: '', size: '2H', q: 'Feroce 1'},
+    {n: 'Manganello', t: 'm', rng: 'R', x: 1, y: 3, mode: '', size: '1H', q: 'Stordente'},
+    {n: 'Pugni e calci', t: 'u', rng: 'R', x: 1, y: 2, mode: '', size: '', q: 'Stordente'}];
+  // armature di esempio: Assorbimento testa · torso · braccia · gambe
+  const ARMAT = [['Abiti robusti', 0, 1, 0, 0], ['Giubbotto balistico', 0, 2, 1, 1], ['Armatura leggera da combattimento', 1, 3, 2, 2], ['Armatura media da combattimento', 2, 4, 3, 3],
+    ['Armatura pesante da combattimento', 3, 5, 3, 3], ['Elmetto (solo testa)', 2, 0, 0, 0]];
+  // avversari di esempio con valori generici (non sono quelli del manuale)
+  const a8 = (o = {}) => ({for: 8, fis: 8, agi: 8, cons: 8, coo: 8, int: 7, men: 7, per: 6, ...o});
+  const PNG = [
+    {n: 'Teppista di strada', cat: 't', a: a8({cons: 7, coo: 7}), f: {comb: [1, 0], mov: [1, 0]}, soak: {testa: 0, torso: 0, braccia: 0, gambe: 0}, rep: 19, att: [ARMI[0], ARMI[10]], spec: 'Drogato: Ripercussioni da 19.'},
+    {n: 'Guardia corporativa', cat: 't', a: a8({coo: 9}), f: {comb: [2, 1], sens: [1, 0], temp: [1, 0]}, soak: {testa: 1, torso: 2, braccia: 1, gambe: 1}, att: [ARMI[2], ARMI[13]]},
+    {n: 'Soldato corporativo', cat: 't', a: a8({for: 9, fis: 9, coo: 9}), f: {comb: [2, 1], mov: [1, 0], temp: [1, 0]}, soak: {testa: 2, torso: 3, braccia: 2, gambe: 2}, att: [ARMI[3], ARMI[10]]},
+    {n: 'Veterano d\'élite', cat: 'e', a: a8({for: 10, fis: 10, agi: 9, cons: 10, coo: 10, men: 9}), f: {comb: [3, 2], mov: [2, 1], sens: [2, 1], temp: [2, 1]}, soak: {testa: 2, torso: 4, braccia: 3, gambe: 3}, att: [ARMI[3], ARMI[11]]},
+    {n: 'Eretico fanatico', cat: 't', a: a8({men: 9}), f: {comb: [1, 0], temp: [1, 0]}, soak: {testa: 0, torso: 1, braccia: 0, gambe: 0}, att: [ARMI[1], ARMI[10]], spec: 'Può avere un Dono oscuro minore.'},
+    {n: 'Non morto della Legione', cat: 't', a: a8({for: 10, fis: 11, agi: 7, cons: 7, coo: 7, int: 5, men: 10, per: 4}), f: {comb: [2, 0], temp: [2, 1]}, soak: {testa: 2, torso: 2, braccia: 2, gambe: 2}, att: [ARMI[3], ARMI[12]], dark: 1, spec: 'Senza mente: non subisce danni mentali né terrore.'},
+    {n: 'Bestia mutata', cat: 'e', a: a8({for: 12, fis: 12, agi: 10, cons: 9, coo: 6, int: 4, men: 8, per: 3}), f: {comb: [3, 1], mov: [2, 1], sens: [2, 1]}, soak: {testa: 1, torso: 2, braccia: 1, gambe: 1}, att: [{n: 'Artigli e zanne', t: 'u', rng: 'R', x: 2, y: 5, mode: '', size: '', q: 'Feroce 1, Raccapricciante'}], dark: 1},
+    {n: 'Comandante eretico', cat: 'n', a: a8({for: 9, fis: 9, agi: 9, cons: 10, coo: 10, int: 10, men: 11, per: 11}), f: {comb: [3, 2], soc: [3, 2], temp: [3, 2], sens: [2, 1], tec: [2, 1], mov: [1, 1]}, soak: {testa: 2, torso: 3, braccia: 2, gambe: 2}, att: [ARMI[1], ARMI[11]], spec: 'Conosce alcuni Doni oscuri.'},
+    {n: 'Signore della Legione', cat: 'n', a: a8({for: 14, fis: 14, agi: 10, cons: 11, coo: 10, int: 11, men: 14, per: 12}), f: {comb: [4, 3], temp: [4, 3], soc: [3, 2], sens: [3, 2], mov: [2, 1], tec: [2, 1]}, soak: {testa: 3, torso: 4, braccia: 3, gambe: 3}, att: [{n: 'Lama oscura', t: 'm', rng: 'R', x: 2, y: 6, mode: '', size: '1H', q: 'Feroce 2, Terrificante'}], dark: 1, paura: 3, spec: 'Presenza oscura: entrando in scena aggiunge 1 Simmetria Oscura.'}];
+  const CATN = {t: 'Truppa', e: 'Élite', n: 'Nemesi'};
+  const INTERR = {t: 1, e: 2, n: 3};
+  // Arti della Luce (Fratellanza): nomi e riassunti
+  const ARTI = [
+    ['Base', [['Benedizione', 'Infonde la Luce in un alleato toccato, che ne trae aiuto in una prova successiva.'], ['Disprezzo', 'Rafforza la propria resistenza contro la Simmetria Oscura.'], ['Soccorso', 'Dà conforto e sollievo a chi soffre.']]],
+    ['Cinetica', [['Impulso', 'Spinge oggetti o persone con la sola volontà.'], ['Barriera', 'Alza uno scudo di forza che protegge.'], ['Colpo', 'Colpisce a distanza con una forza invisibile.'], ['Levitazione', 'Solleva e sposta sé stesso o oggetti.'], ['Singolarità', 'Concentra la forza in un punto che attira o schiaccia.'], ['Distorsione', 'Piega lo spazio intorno a sé.'], ['Teletrasporto', 'Si sposta da un punto all\'altro senza attraversare lo spazio.']]],
+    ['Mentalismo', [['Autodisciplina', 'Domina il proprio corpo e la propria mente.'], ['Modello', 'Porta le proprie capacità al massimo per breve tempo.'], ['Rapidità', 'Si muove e agisce più velocemente.'], ['Perfezione', 'Esegue un\'azione con precisione assoluta.'], ['Rigenerazione', 'Accelera la guarigione del proprio corpo.'], ['Avatar', 'Diventa per poco un\'incarnazione della Luce.'], ['Vuoto', 'Svuota la mente fino a renderla intoccabile.']]],
+    ['Esorcismo', [['Alleviare la sofferenza', 'Calma il dolore di una persona.'], ['Esorcizzare ferite', 'Guarisce ferite con la Luce.'], ['Esorcizzare veleni', 'Scaccia un veleno dal corpo.'], ['Esorcizzare malattie', 'Libera il corpo da una malattia.'], ['Esorcizzare follia', 'Libera la mente da una follia.'], ['Esorcizzare influenza oscura', 'Scaccia la corruzione della Simmetria Oscura.'], ['Esorcizzare la morte', 'Strappa alla morte chi sta per morire.']]],
+    ['Manipolazione', [['Suggestione', 'Insinua un\'idea nella mente di qualcuno.'], ['Discernere la verità', 'Capisce se l\'interlocutore mente.'], ['Ipnosi', 'Porta un bersaglio in uno stato di trance.'], ['Telepatia', 'Comunica mente a mente.'], ['Comunione', 'Condivide pensieri con più persone.'], ['Sguardo profondo', 'Legge in profondità i ricordi altrui.'], ['Dominio', 'Piega la volontà di un altro alla propria.']]]];
+  // Doni della Simmetria Oscura: nomi e riassunti
+  const DONI = [
+    ['Simmetria Oscura (comuni)', [['Corrompere congegno', 'Fa impazzire una macchina o un\'arma.'], ['Offuscamento', 'Confonde i sensi di chi guarda.'], ['Maledizione oscura', 'Lancia una maledizione che indebolisce la vittima.'], ['Esplosione di Simmetria', 'Scatena un\'ondata di energia oscura.']]],
+    ['Ilian', [['Protezione oscura', 'Avvolge l\'eretico in una difesa oscura.'], ['Scorticamento dimensionale', 'Strappa la carne con l\'energia del Vuoto.'], ['Portale rapido', 'Apre un passaggio per spostarsi.'], ['Vera corruzione', 'Contamina profondamente un bersaglio.'], ['Tormento del Vuoto', 'Colpisce più nemici con il gelo del Vuoto.']]],
+    ['Algeroth', [['Fuoco nero', 'Fiamme oscure che bruciano anime e carne.'], ['Armatura distorta', 'Rende più resistente la propria protezione.'], ['Prodezza accresciuta', 'Più dadi in combattimento.'], ['Nube immonda', 'Una nube che soffoca e ferisce.']]],
+    ['Demnogonis', [['Insensibile', 'Non sente dolore.'], ['Vedere la malattia', 'Percepisce i malati e le infezioni.'], ['Controllare la malattia', 'Governa il decorso di un morbo.'], ['Ceppo oscuro', 'Diffonde una malattia della Simmetria.'], ['Vomito di putredine nera', 'Rigetta una sostanza che corrode e infetta.']]],
+    ['Semai', [['Agitare il cuore oscuro', 'Risveglia rancore e malvagità.'], ['Vero terrore', 'Infonde una paura paralizzante.'], ['Ghermire la mente', 'Cattura una mente riluttante.'], ['Confondere la memoria', 'Altera i ricordi.']]],
+    ['Muawijhe', [['Strappare la mente', 'Ferisce la mente della vittima.'], ['Incubo a occhi aperti', 'Fa vivere un incubo da svegli.'], ['Follia', 'Fa precipitare nella pazzia.'], ['Trasferimento del sogno', 'Ruba il riposo del sonno.'], ['Distillare l\'orrore', 'Trae forza dall\'orrore altrui.'], ['Velo dei nemici', 'Fa vedere nemici dove ci sono amici.']]]];
+  // ---------- calcoli
+  const att = (s, k) => Number((s && s.a && s.a[k]) ?? 8) || 0;
+  // valori per una prova: da scheda (PG) oppure da campo di competenza (PNG)
+  function prova(s, sk, npc){
+    const S = SKM[sk] || SKM.osserv, A0 = att(s, S[2]); let exp = 0, foc = 0, sig = false, rep = 20, diffPiu = 0, nota = '';
+    if (npc) { const v = (s.f || {})[campoDi(sk)] || [0, 0]; exp = Number(v[0]) || 0; foc = Number(v[1]) || 0; rep = Number(s.rep) || 20; }
+    else { const v = (s.sk || {})[sk] || [0, 0, 0]; exp = Number(v[0]) || 0; foc = Number(v[1]) || 0; sig = !!v[2]; rep = repDaTerrore(((s.fer || {}).dread) || 0);
+      const par = S[3] ? ((s.sk || {})[S[3]] || [0])[0] : 1;
+      if (exp === 0) { if (S[3] && !sig) { diffPiu = 1; rep -= 2; nota = 'Avanzata senza addestramento: difficoltà +1, Ripercussioni più frequenti.'; } else { rep -= 1; nota = 'Senza addestramento: Ripercussioni più frequenti.'; } }
+      else if (S[3] && !sig && !(Number(par) > 0)) { diffPiu = 1; rep -= 2; nota = 'Manca l\'addestramento nell\'abilità madre (' + SKM[S[3]][1] + ').'; } }
+    return {sk, nome: S[1], attr: S[2], tn: A0 + exp, foc, exp, rep: Math.max(10, rep), diffPiu, nota, sig};
+  }
+  // tiro: d = valori dei d20 (anche quelli da punto Cronaca, che valgono 1)
+  function esito(d, p, diff, cp){
+    let succ = 0, rip = 0; const det = [];
+    for (const v of d) { let s = 0; if (v <= p.tn) s++; if (v <= p.foc) s++; succ += s; if (v >= p.rep) rip++; det.push(v); }
+    for (let i = 0; i < (cp || 0); i++) succ += p.foc >= 1 ? 2 : 1;
+    const ok = succ >= diff; return {succ, rip, ok, slancio: ok ? succ - diff : 0, det};
+  }
+  // dado della Simmetria Oscura (d6): 1→1, 2→2, 3-5→0, 6→0 con icona (DSI)
+  const dsd = v => v === 1 ? 1 : v === 2 ? 2 : 0;
+  const DSDN = v => v === 1 ? '1' : v === 2 ? '2' : v === 6 ? '☼' : '–';
+  return {A, AN, SK, SKM, F, FN, campoDi, LOC, LOCN, locDa, zonaSoak, ferite, bonusDanni, repDaTerrore, TERR_LIV, DIFF, PORTATA, PORTN, MODI, MODORIC, QUAL, QN, qualita, STATI, critica, TRAUMA, ARMI, ARMAT, PNG, CATN, INTERR, ARTI, DONI, prova, esito, dsd, DSDN, att};
+})();
+
+// ===== Mutant Chronicles: scheda, prove, attacchi e ferite (usato da Sala d'Armi e tavolo) =====
+// X = ambiente: {esc, toast, master(), fisici(), pubblica(r), pool(ds, mom), poolVal(), mioNome()}
+const MCUI = (() => {
+  let X = null; const set = x => { X = x; };
+  const e = t => X.esc(t), n0 = v => Number(v) || 0;
+  const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % n); };
+  // ---------- massimi delle ferite
+  function maxFer(s, npc){
+    const w = MC.ferite(MC.att(s, 'fis'), MC.att(s, 'for')), o = s.wMax || {};
+    if (npc && s.cat !== 'n') { const tot = n0(o.tot) || (s.cat === 'e' ? w.ser : w.cri); return {tot}; }
+    return {testa: n0(o.testa) || w.testa, bd: n0(o.braccia) || w.braccia, bs: n0(o.braccia) || w.braccia, torso: n0(o.torso) || w.torso, gd: n0(o.gambe) || w.gambe, gs: n0(o.gambe) || w.gambe,
+      ser: n0(o.ser) || w.ser, cri: n0(o.cri) || w.cri, men: n0(o.men) || MC.att(s, 'men')};
+  }
+  // ---------- dialogo generico
+  function dialogo(html, onClick){
+    return new Promise(res => {
+      const back = document.activeElement, d = document.createElement('div'); d.className = 'vinv mcdlg';
+      d.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="mcdt" style="max-width:560px;width:100%;max-height:92vh;overflow:auto">${html}</div>`;
+      (document.querySelector('#vroot') || document.body).appendChild(d);
+      const chiudi = v => { d.remove(); if (back && back.focus) try { back.focus(); } catch (_) {} res(v); };
+      d.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); chiudi(null); } });
+      d.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-mc]'); if (ev.target === d) return chiudi(null); if (b) onClick(b.dataset.mc, b, d, chiudi); });
+      d.addEventListener('pointerdown', ev => ev.stopPropagation());
+      const f = d.querySelector('[autofocus], input, select, button'); if (f) f.focus();
+      d.ref = chiudi;
+    });
+  }
+  // ---------- tiro dei d20 (virtuali o fisici)
+  async function d20s(n, lab){
+    if (!X.fisici() || typeof chiediFisici !== 'function') return Array.from({length: n}, () => rnd(20));
+    const r = await chiediFisici(Array(n).fill('1d20').join('+'), lab); if (!r) return null; return r.d.map(q => q[1]);
+  }
+  async function d6s(n, lab){
+    if (n <= 0) return [];
+    if (!X.fisici() || typeof chiediFisici !== 'function') return Array.from({length: n}, () => rnd(6));
+    const r = await chiediFisici(Array(n).fill('1d6').join('+'), lab + ' (il 6 è l\'icona ☼)'); if (!r) return null; return r.d.map(q => q[1]);
+  }
+  const testoDsd = v => v.map(MC.DSDN).join(' ');
+  // ---------- PROVA
+  // o = {s, npc, sk, lab, chi, diff, extra: html in più, bloccaSk}
+  async function test(o){
+    const s = o.s || {}, npc = !!o.npc; let sk = o.sk || 'osserv';
+    const opz = MC.SK.map(q => `<option value="${q[0]}" ${q[0] === sk ? 'selected' : ''}>${e(q[1])}${npc ? ' · ' + MC.FN[MC.campoDi(q[0])] : ''}</option>`).join('');
+    const cp = npc ? 0 : n0(s.cp);
+    const html = `<h2 id="mcdt">🎲 ${e(o.lab || 'Prova')}</h2><p class="muted" style="margin:0 0 8px">${e(o.chi || '')}</p>
+      <label for="mcsk">Abilità</label><select id="mcsk" ${o.bloccaSk ? 'disabled' : ''}>${opz}</select>
+      <div id="mcinfo" class="muted" style="font-size:13px;margin:4px 0 8px"></div>
+      <label for="mcdf">Difficoltà</label><select id="mcdf">${MC.DIFF.map((t, i) => `<option value="${i}" ${i === (o.diff ?? 1) ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <div class="vrow" style="margin-top:8px"><div><label for="mcbd">d20 in più ${npc ? '(spendi Simmetria Oscura)' : '(paghi Simmetria Oscura)'}</label><select id="mcbd">${[0, 1, 2, 3].map(i => `<option value="${i}">${i}</option>`).join('')}</select></div>
+        ${npc ? '' : `<div><label for="mccp">Punti Cronaca (dado già su 1) · ne hai ${cp}</label><select id="mccp">${[0, 1, 2, 3].filter(i => i <= cp).map(i => `<option value="${i}">${i}</option>`).join('')}</select></div>`}</div>
+      <div class="vrow"><div><label for="mcxd">Altri d20 (talenti, aiuti, Slancio…)</label><select id="mcxd">${[0, 1, 2, 3].map(i => `<option value="${i}">${i}</option>`).join('')}</select></div><div><label for="mcrp">Ripercussioni da</label><input id="mcrp" type="number" min="10" max="20" inputmode="numeric"></div></div>
+      ${o.extra || ''}<p class="muted" style="font-size:12px;margin:6px 0">Massimo 5d20 in tutto. Ogni d20 ≤ obiettivo = 1 successo, ≤ Focus = 2. I successi oltre la difficoltà diventano Slancio.</p>
+      <div id="mcres" aria-live="polite"></div>
+      <div class="vrow" style="margin-top:8px"><button class="vbtn pri" data-mc="tira">🎲 Tira</button><button class="vbtn" data-mc="no">Chiudi</button></div>`;
+    let ris = null;
+    const info = d => { const p = MC.prova(s, d.querySelector('#mcsk').value, npc); d.querySelector('#mcinfo').innerHTML = `Obiettivo <b>${p.tn}</b> (${e(MC.AN[p.attr])} ${MC.att(s, p.attr)} + competenza ${p.exp}) · Focus <b>${p.foc}</b>${p.diffPiu ? ' · difficoltà +' + p.diffPiu : ''}${p.nota ? '<br>' + e(p.nota) : ''}`; const r = d.querySelector('#mcrp'); if (!r.dataset.tocc) r.value = p.rep; return p; };
+    const p = dialogo(html, async (k, b, d, chiudi) => {
+      if (k === 'no') return chiudi(ris);
+      if (k === 'banca' && ris) { X.pool(0, ris.slancio); b.disabled = true; b.textContent = 'Slancio messo nella riserva'; return; }
+      if (k === 'tira') {
+        const P = info(d), df = Math.min(5, n0(d.querySelector('#mcdf').value) + P.diffPiu), bd = n0(d.querySelector('#mcbd').value), cpN = npc ? 0 : n0((d.querySelector('#mccp') || {}).value), xd = n0(d.querySelector('#mcxd').value);
+        P.rep = Math.max(10, Math.min(20, n0(d.querySelector('#mcrp').value) || P.rep));
+        const nd = Math.max(0, Math.min(5 - cpN, (npc && s.cat === 't' ? 1 : 2) + bd + xd));
+        b.disabled = true; const v = await d20s(nd, (o.lab || 'Prova') + ' · ' + P.nome); b.disabled = false; if (!v) return;
+        const r = MC.esito(v, P, df, cpN); ris = {...r, P, df, sk: P.sk};
+        if (bd) X.pool(npc ? -bd : bd, 0); if (cpN && o.spendiCp) o.spendiCp(cpN);
+        const testo = `${v.join(', ')}${cpN ? ' + ' + cpN + '×[1]' : ''} · obiettivo ${P.tn}, focus ${P.foc} → ${r.succ} successi su ${df}: ${r.ok ? '✔ RIUSCITA' + (r.slancio ? ' · Slancio ' + r.slancio : '') : '✘ fallita'}${r.rip ? ' · ⚠ ' + r.rip + ' Ripercussione' + (r.rip > 1 ? 'i' : '') : ''}`;
+        X.pubblica({e: (o.chi ? o.chi + ' · ' : '') + P.nome + ' (D' + df + ')', det: testo, tot: r.succ, d: v.map(x => [20, x, 1])});
+        d.querySelector('#mcres').innerHTML = `<div class="mcris ${r.ok ? 'ok' : 'ko'}"><b>${r.ok ? '✔ Riuscita' : '✘ Fallita'}</b> · ${r.succ} successi (servivano ${df})${r.slancio ? ` · <b>Slancio ${r.slancio}</b>` : ''}<br><small>d20: ${v.join(', ')}${cpN ? ' · Cronaca: ' + cpN + ' dado/i su 1' : ''}</small>${r.rip ? `<br><b style="color:#e2604a">⚠ ${r.rip} Ripercussion${r.rip > 1 ? 'i' : 'e'}</b>: il Master sceglie una complicazione oppure prende 2 punti di Simmetria Oscura per ognuna.` : ''}</div>${r.slancio && !npc ? '<button class="vbtn sm" data-mc="banca">⚡ Metti lo Slancio nella riserva del gruppo</button>' : ''}`;
+        if (o.dopo) o.dopo(ris, d);
+      }
+    });
+    setTimeout(() => { const d = document.querySelector('.mcdlg'); if (!d) return; info(d); d.querySelector('#mcsk').addEventListener('change', () => info(d)); d.querySelector('#mcrp').addEventListener('input', ev => ev.target.dataset.tocc = 1); }, 0);
+    return p;
+  }
+  // ---------- DANNI E FERITE
+  // applica w ferite alla zona loc. Restituisce un testo con cosa è successo e aggiorna lo stato (fer) dell'oggetto
+  function ferisci(s, npc, loc, w, hpTok){
+    const out = []; if (w <= 0) return {txt: 'Nessuna ferita: l\'Assorbimento ferma il colpo.', morto: false};
+    if (npc && s.cat !== 'n') { const M = maxFer(s, true).tot, cur = hpTok ? n0(hpTok.hp ?? M) : M, nuovo = Math.max(0, cur - w); if (hpTok) hpTok.hp = nuovo; return {txt: `${w} ferite → restano ${nuovo}/${M}${nuovo <= 0 ? ' · fuori combattimento' : ''}`, morto: nuovo <= 0, hp: nuovo}; }
+    const M = maxFer(s, npc), f = s.fer = s.fer || {}; let resto = w, terr = 0, crit = 0;
+    const libere = n0(M[loc]) - n0(f[loc]), lieve = Math.min(libere, resto); f[loc] = n0(f[loc]) + lieve; resto -= lieve; if (lieve) out.push(`${lieve} lievi a ${MC.LOCN[loc].toLowerCase()}`);
+    if (resto > 0) { const pr = n0(f.ser), g = Math.min(n0(M.ser) - pr, resto); f.ser = pr + g; resto -= g; if (g) { out.push(`${g} gravi`); if (pr === 0) terr++; } }
+    if (resto > 0) { const pr = n0(f.cri), c = Math.min(n0(M.cri) - pr, resto); f.cri = pr + c; resto -= c; crit += c; if (c) out.push(`${c} critiche`); }
+    if (w > MC.att(s, 'fis')) { if (n0(f.cri) < n0(M.cri)) { f.cri = n0(f.cri) + 1; crit++; } out.push('una critica in più (ferite oltre il Fisico)'); }
+    terr += crit; if (terr && !s.dark) { f.dread = n0(f.dread) + terr; out.push(`+${terr} Terrore`); }
+    let critTxt = ''; if (crit) { const r = rnd(20), tot = r + n0(f.cri); critTxt = `Ferita critica (d20 ${r} + ${n0(f.cri)} = ${tot}): ${MC.critica(tot)}`; }
+    const morto = n0(f.cri) >= n0(M.cri);
+    return {txt: out.join(', ') + (critTxt ? '. ' + critTxt : '') + (morto ? ' · ☠ tutte le ferite critiche segnate: muore' : ''), morto, crit};
+  }
+  // attacco completo. o = {a: {s, npc, nome}, arma, b: {s, npc, nome}, dist ('R'|'C'|'M'|'L'|'E'), applica(loc, ferite, info) → testo}
+  async function attacco(o){
+    const A0 = o.a.s, W = o.arma, npcA = !!o.a.npc, Q = MC.qualita(W.q), tipo = W.t || 'd';
+    const sk = tipo === 'm' ? 'mischia' : tipo === 'u' ? 'inerme' : tipo === 'p' ? 'pesanti' : tipo === 'g' ? 'artig' : 'dist';
+    const rng = W.rng || (tipo === 'm' || tipo === 'u' ? 'R' : 'C'), ord = ['R', 'C', 'M', 'L', 'E'], dd = o.dist || rng;
+    let dfBase = 1; const note = [];
+    if (tipo !== 'm' && tipo !== 'u') { let g = Math.abs(ord.indexOf(dd) - ord.indexOf(rng)); if (dd === 'R' && Q.ravvicinata) g = 0; if (g) { dfBase += g; note.push(`portata ${MC.PORTN[dd]} (arma: ${MC.PORTN[rng]}) +${g}`); } }
+    const extra = `<div class="mcatk"><div class="vrow"><div><label for="mcdist">Distanza del bersaglio</label><select id="mcdist">${MC.PORTATA.map(([k, t]) => `<option value="${k}" ${k === dd ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div><label for="mcric">Ricariche («sparare a raffica»)</label><select id="mcric">${[0, 1, 2, 3].filter(i => i <= (MC.MODORIC[W.mode] || 0)).map(i => `<option value="${i}">${i}</option>`).join('')}</select></div></div>
+      <label class="mcck"><input type="checkbox" id="mcsfr"> Ha usato «Sfruttare un punto debole» (+2d20, +2 dadi di danno)</label>
+      ${Q.ingombrante ? '<label class="mcck"><input type="checkbox" id="mcapp"> Ha preso posizione (Appoggiarsi): niente penalità dell\'arma ingombrante</label>' : ''}
+      <label class="mcck"><input type="checkbox" id="mcdif"> Il bersaglio si difende (Schivata o Parata: prova contrapposta)</label>
+      <div class="vrow"><div><label for="mccop">Copertura del bersaglio</label><select id="mccop"><option value="0">Nessuna</option><option value="2">Leggera (2 dadi)</option><option value="4">Pesante (4 dadi)</option></select></div>
+        <div><label for="mcspa">Slancio sui danni: ${''}+1 danno ciascuno</label><input id="mcspa" type="number" min="0" max="12" value="0" inputmode="numeric"></div></div>
+      <div class="vrow"><div><label for="mcpen">Slancio per Penetrazione (−2 Assorbimento ciascuno)</label><input id="mcpen" type="number" min="0" max="6" value="0" inputmode="numeric"></div>
+        <div><label for="mcloc">Zona colpita</label><select id="mcloc"><option value="">A caso (d20)</option>${MC.LOC.map(l => `<option value="${l[0]}">${l[1]} (Colpo mirato)</option>`).join('')}</select></div></div>
+      <p class="muted" style="font-size:12px;margin:4px 0">${e(W.n)}: ${n0(W.x)} + ${n0(W.y)}☼${W.q ? ' · ' + e(W.q) : ''}${note.length ? ' · ' + note.join(', ') : ''}. Con Slancio avanzato dopo il colpo puoi aumentare i danni o mettere lo Slancio nella riserva.</p></div>`;
+    let fatto = false;
+    await test({s: A0, npc: npcA, sk, bloccaSk: false, lab: 'Attacco con ' + W.n, chi: o.a.nome + ' → ' + o.b.nome, diff: dfBase, extra, spendiCp: o.spendiCp,
+      dopo: async (r, d) => {
+        if (fatto) return; fatto = true; const g = id => d.querySelector('#' + id); const res = d.querySelector('#mcres');
+        const ric = n0((g('mcric') || {}).value), sfr = !!(g('mcsfr') || {}).checked, dif = !!(g('mcdif') || {}).checked;
+        if (Q.ingombrante && !(g('mcapp') || {}).checked) res.insertAdjacentHTML('beforeend', '<p class="muted" style="font-size:12px">Arma ingombrante non appoggiata: ricordati che la difficoltà era +2.</p>');
+        if (ric && o.spendiRic) o.spendiRic(ric);
+        let colpito = r.ok, slancio = r.slancio;
+        if (dif && r.ok) { const B = o.b.s, nb = !!o.b.npc, skd = tipo === 'm' || tipo === 'u' ? 'mischia' : 'acro'; const Pd = MC.prova(B, skd, nb);
+          const vd = await d20s(nb && B.cat === 't' ? 1 : 2, o.b.nome + ' si difende'); if (vd) { const rd = MC.esito(vd, Pd, 1, 0); X.pool(nb ? -1 : 1, 0);
+            const vinceA = r.slancio > rd.slancio || (r.slancio === rd.slancio && !npcA); colpito = rd.ok ? vinceA : true;
+            res.insertAdjacentHTML('beforeend', `<p>🛡 ${e(o.b.nome)} si difende (${e(Pd.nome)}): d20 ${vd.join(', ')} → ${rd.succ} successi${rd.ok ? ', Slancio ' + rd.slancio : ''}. ${colpito ? 'L\'attacco passa.' : 'Attacco parato o schivato!'} <small>(${nb ? 'spende' : 'paga'} 1 Simmetria Oscura)</small></p>`);
+            X.pubblica({e: o.b.nome + ' · difesa', det: `d20 ${vd.join(', ')} → ${rd.succ} successi`, tot: rd.succ, d: vd.map(x => [20, x, 1])}); } }
+        if (!colpito) { if (o.esito) o.esito(false); return; }
+        const spa = n0(g('mcspa').value), pen = n0(g('mcpen').value), locSc = g('mcloc').value, cop = n0(g('mccop').value);
+        const usato = spa + pen + (locSc ? 1 : 0), avanzo = Math.max(0, slancio - usato);
+        const bon = MC.bonusDanni(MC.att(A0, tipo === 'm' || tipo === 'u' ? 'for' : 'cons'));
+        const nDadi = n0(W.y) + bon + ric + (sfr ? 2 : 0);
+        const v = await d6s(nDadi, 'Danni ' + W.n); if (!v) return; const dsi = v.filter(x => x === 6).length;
+        let danni = n0(W.x) + v.reduce((a, x) => a + MC.dsd(x), 0) + spa + (sfr ? 2 : 0) + (Q.feroce ? Q.feroce * dsi : 0);
+        const loc = locSc || MC.locDa(rnd(20)), B = o.b.s, armat = n0(((B.soak || {})[MC.zonaSoak(loc)]));
+        const vc = cop && !Q.getto ? await d6s(cop, 'Copertura') : []; const copS = (vc || []).reduce((a, x) => a + MC.dsd(x), 0);
+        const ap = (Q.perforante ? Q.perforante * dsi : 0) + pen * 2, soak = Math.max(0, armat + copS - ap), ferite = Math.max(0, danni - soak);
+        const eff = []; if (dsi) { if (Q.diffusione || Q.esplosione) eff.push(`Diffusione: ${(Q.diffusione || 1) * dsi} zona/e in più con ${Math.floor(danni / 2)} danni`); if (Q.stordente) eff.push(`Barcollante per ${dsi} round`); if (Q.raccapricciante) eff.push(`Sanguinamento per ${dsi} round`); if (Q.incendiaria) eff.push(`In fiamme ${Q.incendiaria} per ${dsi} round`); if (Q.atterrante) eff.push(`prova di Atletica D${dsi} o prono`); if (Q.tossica) eff.push(`veleno: Resistenza D${dsi} a ogni turno`); if (Q.spezzamente) eff.push(`assalto mentale D${dsi}`); if (Q.terrificante) eff.push(`+${dsi} Terrore`); if (Q.contraccolpo) eff.push(`chi spara subisce ${Q.contraccolpo * dsi} danni`); }
+        const info = {danni, soak, ferite, loc, dsi, eff};
+        const app = o.applica ? await o.applica(loc, ferite, info) : '';
+        const det = `${n0(W.x)} + dadi [${testoDsd(v)}]${spa ? ' + Slancio ' + spa : ''}${sfr ? ' + 2' : ''} = ${danni} danni a ${MC.LOCN[loc].toLowerCase()} · Assorbimento ${armat}${copS ? ' + copertura ' + copS : ''}${ap ? ' − perforazione ' + ap : ''} → ${ferite} ferite`;
+        X.pubblica({e: o.a.nome + ' colpisce ' + o.b.nome + ' (' + W.n + ')', det, tot: ferite, d: v.map(x => [6, x, 1])});
+        res.insertAdjacentHTML('beforeend', `<div class="mcris ok"><b>💥 ${ferite} ferite</b> a ${e(MC.LOCN[loc])}<br><small>${e(det)}</small>${dsi ? `<br>☼ ${dsi} icona/e della Simmetria Oscura${eff.length ? ': ' + e(eff.join('; ')) : ''}` : ''}${app ? '<br>' + e(app) : ''}</div>${avanzo && !npcA ? `<button class="vbtn sm" data-mc="banca2" data-n="${avanzo}">⚡ Metti ${avanzo} Slancio avanzato nella riserva</button>` : ''}`);
+        const bb = d.querySelector('[data-mc="banca2"]'); if (bb) bb.addEventListener('click', () => { X.pool(0, avanzo); bb.disabled = true; bb.textContent = 'Slancio messo nella riserva'; });
+        if (o.esito) o.esito(true, info);
+      }});
+  }
+  // ---------- tiro libero di dadi della Simmetria Oscura
+  async function tiraDsd(nd, lab){ const v = await d6s(nd, lab || 'Dadi della Simmetria Oscura'); if (!v) return null; const tot = v.reduce((a, x) => a + MC.dsd(x), 0), dsi = v.filter(x => x === 6).length;
+    X.pubblica({e: (lab || 'Dadi della Simmetria Oscura') + ' (' + nd + '☼)', det: `[${testoDsd(v)}] → ${tot}${dsi ? ' · ' + dsi + ' icona/e ☼' : ''}`, tot, d: v.map(x => [6, x, 1])}); return {tot, dsi, v}; }
+  // ---------- SCHEDA del personaggio (HTML; i campi hanno data-mcs="percorso")
+  function riga(lab, inner){ return `<div class="mcr"><span>${lab}</span>${inner}</div>`; }
+  function num(path, v, min, max, lab){ return `<input type="number" inputmode="numeric" data-mcs="${path}" value="${e(v ?? '')}" ${min != null ? 'min="' + min + '"' : ''} ${max != null ? 'max="' + max + '"' : ''} aria-label="${e(lab || path)}">`; }
+  function caselle(path, tot, segnate, lab, mod){ let h = `<span class="mcbox" role="group" aria-label="${e(lab)}: ${segnate} su ${tot}">`; for (let i = 0; i < tot; i++) h += `<button type="button" class="${i < segnate ? 'x' : ''}" data-mcbox="${path}" data-i="${i}" aria-label="${e(lab)} ${i + 1}" ${mod ? '' : 'disabled'}></button>`; return h + '</span>'; }
+  function scheda(s, mod, opz = {}){
+    s = s || {}; const a = s.a || {}, sk = s.sk || {}, f = s.fer || {}, M = maxFer(s, false), ro = mod ? '' : 'disabled';
+    const t = (p, v, ph, lab) => `<input data-mcs="${p}" value="${e(v ?? '')}" placeholder="${e(ph || '')}" aria-label="${e(lab || ph || p)}" ${ro}>`;
+    const ta = (p, v, lab) => `<label for="mc-${p}">${lab}</label><textarea id="mc-${p}" data-mcs="${p}" rows="3" ${ro}>${e(v ?? '')}</textarea>`;
+    let h = `<div class="mcsheet">`;
+    h += `<div class="mcgrid2"><div><label>Nome dell'operatore</label>${t('eroe', s.eroe, 'Es. Mitch Hunter', 'Nome')}</div><div><label>Fazione</label>${t('fazione', s.fazione, 'Es. Capitol', 'Fazione')}</div><div><label>Carriera</label>${t('carriera', s.carriera, 'Es. Ufficiale di fanteria', 'Carriera')}</div><div><label>Tratto</label>${t('tratto', s.tratto, 'Es. Testardo', 'Tratto')}</div></div>`;
+    h += `<h3>Caratteristiche</h3><div class="mcattr">${MC.A.map(([k, n]) => `<label class="mca"><span>${n}</span><input type="number" inputmode="numeric" min="1" max="20" data-mcs="a.${k}" value="${e(a[k] ?? 8)}" ${ro}></label>`).join('')}</div>`;
+    h += `<p class="muted" style="font-size:13px;margin:4px 0">Bonus danni: corpo a corpo +${MC.bonusDanni(a.for ?? 8)}☼ (Forza) · a distanza +${MC.bonusDanni(a.cons ?? 8)}☼ (Consapevolezza) · Influenza +${MC.bonusDanni(a.per ?? 8)}☼ (Personalità)</p>`;
+    h += `<h3>Abilità</h3><div class="mcsk"><div class="mcskh"><span>Abilità</span><span>Comp.</span><span>Focus</span><span title="Abilità distintiva: fino a 5">Dist.</span><span>Obiettivo</span><span></span></div>${MC.SK.map(([k, n, at, par]) => { const v = sk[k] || [0, 0, 0], P = MC.prova(s, k, false); return `<div class="mcskr${v[0] || v[1] ? ' on' : ''}"><span>${n} <small>${MC.AN[at].slice(0, 3)}${par ? ' · av.' : ''}</small></span><input type="number" min="0" max="5" inputmode="numeric" data-mcs="sk.${k}.0" value="${v[0] || 0}" aria-label="Competenza in ${n}" ${ro}><input type="number" min="0" max="5" inputmode="numeric" data-mcs="sk.${k}.1" value="${v[1] || 0}" aria-label="Focus in ${n}" ${ro}><input type="checkbox" data-mcs="sk.${k}.2" ${v[2] ? 'checked' : ''} aria-label="${n} è un'abilità distintiva" ${ro}><b>${P.tn}${P.foc ? '<small> f' + P.foc + '</small>' : ''}</b>${opz.prova ? `<button type="button" class="vbtn sm" data-mcprova="${k}" aria-label="Prova di ${n}">🎲</button>` : '<span></span>'}</div>`; }).join('')}</div>`;
+    h += `<h3>Ferite</h3><p class="muted" style="font-size:12px;margin:0 0 6px">Tocca le caselle per segnarle o cancellarle. I massimi vengono da Fisico + Forza.</p><div class="mcfer">${MC.LOC.map(([k, n]) => riga(n, caselle('fer.' + k, M[k], n0(f[k]), 'Ferite lievi ' + n, mod))).join('')}
+      ${riga('Gravi', caselle('fer.ser', M.ser, n0(f.ser), 'Ferite gravi', mod))}${riga('Critiche', caselle('fer.cri', M.cri, n0(f.cri), 'Ferite critiche', mod))}${riga('Mentali', caselle('fer.men', M.men, n0(f.men), 'Ferite mentali', mod))}
+      ${riga('Terrore', caselle('fer.dread', 15, n0(f.dread), 'Terrore', mod) + `<small class="muted"> Ripercussioni da ${MC.repDaTerrore(f.dread)} ${e(MC.TERR_LIV(f.dread))}</small>`)}</div>`;
+    h += `<h3>Risorse</h3><div class="mcgrid2"><div><label>Punti Cronaca (ora)</label>${num('cp', s.cp ?? 2, 0, 5, 'Punti Cronaca')}</div><div><label>Punti Cronaca a inizio sessione</label>${num('cpMax', s.cpMax ?? 2, 0, 5, 'Punti Cronaca di partenza')}</div><div><label>Ricariche</label>${num('rel', s.rel ?? 3, 0, 30, 'Ricariche')}</div><div><label>Esperienza</label>${num('xp', s.xp ?? 0, 0, 99999, 'Esperienza')}</div></div>`;
+    h += `<h3>Armatura</h3>${mod ? `<select data-mcarm aria-label="Armatura di esempio"><option value="">Scegli un'armatura di esempio…</option>${MC.ARMAT.map((x, i) => `<option value="${i}">${e(x[0])} (${x.slice(1).join('/')})</option>`).join('')}</select>` : ''}
+      <div class="mcgrid4">${[['testa', 'Testa'], ['torso', 'Torso'], ['braccia', 'Braccia'], ['gambe', 'Gambe']].map(([k, n]) => `<label class="mca"><span>${n}</span><input type="number" min="0" max="12" inputmode="numeric" data-mcs="soak.${k}" value="${e((s.soak || {})[k] ?? 0)}" ${ro}></label>`).join('')}</div>${t('armatura', s.armatura, 'Nome dell\'armatura', 'Armatura')}`;
+    h += `<h3>Armi</h3>${(s.armi || []).map((w, i) => `<div class="mcw"><div class="mcgrid4"><div style="grid-column:span 2"><label>Nome</label><input data-mcs="armi.${i}.n" value="${e(w.n)}" ${ro}></div><div><label>Tipo</label><select data-mcs="armi.${i}.t" ${ro}>${[['d', 'A distanza'], ['p', 'Pesante'], ['m', 'Mischia'], ['u', 'Disarmato'], ['g', 'Artiglieria']].map(([k, n]) => `<option value="${k}" ${w.t === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label>Portata</label><select data-mcs="armi.${i}.rng" ${ro}>${MC.PORTATA.map(([k, n]) => `<option value="${k}" ${w.rng === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div><label>Danno fisso</label><input type="number" min="0" data-mcs="armi.${i}.x" value="${e(w.x)}" ${ro}></div><div><label>Dadi ☼</label><input type="number" min="0" data-mcs="armi.${i}.y" value="${e(w.y)}" ${ro}></div><div><label>Modalità</label><select data-mcs="armi.${i}.mode" ${ro}>${Object.entries(MC.MODI).map(([k, n]) => `<option value="${k}" ${(w.mode || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label>Impugnatura</label><input data-mcs="armi.${i}.size" value="${e(w.size || '')}" placeholder="1H / 2H" ${ro}></div></div>
+      <label>Qualità</label><input data-mcs="armi.${i}.q" value="${e(w.q || '')}" placeholder="Es. Perforante 1, Diffusione 1" ${ro}>${mod ? `<button type="button" class="vbtn sm" data-mcdel="armi" data-i="${i}">✕ Togli ${e(w.n)}</button>` : ''}</div>`).join('') || '<p class="muted">Nessuna arma.</p>'}
+      ${mod ? `<select data-mcaddarma aria-label="Aggiungi un'arma"><option value="">＋ Aggiungi un'arma…</option><option value="nuova">Arma vuota da compilare</option>${MC.ARMI.map((w, i) => `<option value="${i}">${e(w.n)} (${w.x}+${w.y}☼)</option>`).join('')}</select>` : ''}`;
+    h += `<h3>Talenti, Arti e altro</h3>${ta('talenti', s.talenti, 'Talenti')}${ta('arti', s.arti, 'Arti della Luce / Doni oscuri conosciuti')}${ta('equip', s.equip, 'Equipaggiamento')}${ta('note', s.note, 'Note e storia')}`;
+    return h + '</div>';
+  }
+  // imposta un valore in un percorso «a.b.0»
+  function setPath(o, path, v){ const k = path.split('.'); let x = o; for (let i = 0; i < k.length - 1; i++) { const n = /^\d+$/.test(k[i + 1]); if (x[k[i]] == null) x[k[i]] = n ? [] : {}; x = x[k[i]]; } x[k[k.length - 1]] = v; }
+  // gestisce i cambiamenti nella scheda: el = input cambiato; restituisce true se la scheda è cambiata
+  function cambia(s, el){
+    if (el.dataset.mcs) { let v = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; if (el.type === 'number' || /^(a|sk|soak)\.|\.(x|y)$|^(cp|cpMax|rel|xp)$/.test(el.dataset.mcs)) v = el.type === 'checkbox' ? v : (v === '' ? 0 : Number(v)); setPath(s, el.dataset.mcs, v); return true; }
+    if (el.dataset.mcarm != null && el.value !== '') { const x = MC.ARMAT[Number(el.value)]; s.soak = {testa: x[1], torso: x[2], braccia: x[3], gambe: x[4]}; s.armatura = x[0]; return true; }
+    if (el.dataset.mcaddarma != null && el.value !== '') { s.armi = s.armi || []; s.armi.push(el.value === 'nuova' ? {n: 'Nuova arma', t: 'd', rng: 'C', x: 1, y: 3, mode: 'semi', size: '1H', q: ''} : JSON.parse(JSON.stringify(MC.ARMI[Number(el.value)]))); return true; }
+    return false;
+  }
+  function clic(s, b){
+    if (b.dataset.mcbox) { const path = b.dataset.mcbox, i = Number(b.dataset.i), k = path.split('.'), cur = n0((s[k[0]] || {})[k[1]]); setPath(s, path, i < cur ? i : i + 1); return true; }
+    if (b.dataset.mcdel) { const l = s[b.dataset.mcdel] || []; l.splice(Number(b.dataset.i), 1); return true; }
+    return false;
+  }
+  // ---------- scheda di un PNG (avversario)
+  function schedaPng(p, mod){
+    p = p || {}; const a = p.a || {}, f = p.f || {}, ro = mod ? '' : 'disabled', M = maxFer(p, true);
+    let h = `<div class="mcsheet"><div class="mcgrid2"><div><label>Nome</label><input data-mcs="n" value="${e(p.n || '')}" ${ro}></div><div><label>Categoria</label><select data-mcs="cat" ${ro}>${Object.entries(MC.CATN).map(([k, n]) => `<option value="${k}" ${p.cat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+      <p class="muted" style="font-size:12px;margin:4px 0">Truppa: 1d20 per le prove, un solo totale di ferite. Élite: 2d20, un solo totale. Nemesi: come un personaggio, ferite per zona. Interrompere il turno dei giocatori costa ${MC.INTERR[p.cat || 't']} Simmetria Oscura.</p>
+      <h3>Caratteristiche</h3><div class="mcattr">${MC.A.map(([k, n]) => `<label class="mca"><span>${n}</span><input type="number" min="1" max="20" inputmode="numeric" data-mcs="a.${k}" value="${e(a[k] ?? 8)}" ${ro}></label>`).join('')}</div>
+      <h3>Campi di competenza</h3><div class="mcsk"><div class="mcskh"><span>Campo</span><span>Comp.</span><span>Focus</span></div>${MC.F.map(([k, n, l]) => `<div class="mcskr"><span>${n} <small>${l.map(x => MC.SKM[x][1]).join(', ')}</small></span><input type="number" min="0" max="5" data-mcs="f.${k}.0" value="${(f[k] || [0])[0] || 0}" aria-label="Competenza ${n}" ${ro}><input type="number" min="0" max="5" data-mcs="f.${k}.1" value="${(f[k] || [0, 0])[1] || 0}" aria-label="Focus ${n}" ${ro}></div>`).join('')}</div>
+      <h3>Ferite e protezione</h3><div class="mcgrid4">${p.cat === 'n' ? [['testa', 'Testa'], ['torso', 'Torso'], ['braccia', 'Braccia'], ['gambe', 'Gambe'], ['ser', 'Gravi'], ['cri', 'Critiche'], ['men', 'Mentali']].map(([k, n]) => `<label class="mca"><span>${n}</span><input type="number" min="0" data-mcs="wMax.${k}" value="${e((p.wMax || {})[k] ?? '')}" placeholder="${M[k === 'braccia' ? 'bd' : k === 'gambe' ? 'gd' : k]}" ${ro}></label>`).join('') : `<label class="mca"><span>Ferite</span><input type="number" min="0" data-mcs="wMax.tot" value="${e((p.wMax || {}).tot ?? '')}" placeholder="${M.tot}" ${ro}></label>`}
+        ${[['testa', 'Assorb. testa'], ['torso', 'Assorb. torso'], ['braccia', 'Assorb. braccia'], ['gambe', 'Assorb. gambe']].map(([k, n]) => `<label class="mca"><span>${n}</span><input type="number" min="0" data-mcs="soak.${k}" value="${e((p.soak || {})[k] ?? 0)}" ${ro}></label>`).join('')}
+        <label class="mca"><span>Ripercussioni da</span><input type="number" min="10" max="20" data-mcs="rep" value="${e(p.rep ?? 20)}" ${ro}></label><label class="mca"><span>Paura (D)</span><input type="number" min="0" max="5" data-mcs="paura" value="${e(p.paura ?? 0)}" ${ro}></label></div>
+      <label class="mcck"><input type="checkbox" data-mcs="dark" ${p.dark ? 'checked' : ''} ${ro}> Creatura della Legione Oscura o senza mente (niente Terrore)</label>
+      <h3>Attacchi</h3>${(p.att || []).map((w, i) => `<div class="mcw"><div class="mcgrid4"><div style="grid-column:span 2"><label>Nome</label><input data-mcs="att.${i}.n" value="${e(w.n)}" ${ro}></div><div><label>Tipo</label><select data-mcs="att.${i}.t" ${ro}>${[['d', 'A distanza'], ['p', 'Pesante'], ['m', 'Mischia'], ['u', 'Disarmato']].map(([k, n]) => `<option value="${k}" ${w.t === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label>Portata</label><select data-mcs="att.${i}.rng" ${ro}>${MC.PORTATA.map(([k, n]) => `<option value="${k}" ${w.rng === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label>Fisso</label><input type="number" min="0" data-mcs="att.${i}.x" value="${e(w.x)}" ${ro}></div><div><label>Dadi ☼</label><input type="number" min="0" data-mcs="att.${i}.y" value="${e(w.y)}" ${ro}></div><div style="grid-column:span 2"><label>Qualità</label><input data-mcs="att.${i}.q" value="${e(w.q || '')}" ${ro}></div></div>${mod ? `<button type="button" class="vbtn sm" data-mcdel="att" data-i="${i}">✕ Togli</button>` : ''}</div>`).join('')}
+      ${mod ? `<select data-mcaddatt aria-label="Aggiungi un attacco"><option value="">＋ Aggiungi un attacco…</option><option value="nuova">Attacco vuoto</option>${MC.ARMI.map((w, i) => `<option value="${i}">${e(w.n)}</option>`).join('')}</select>` : ''}
+      <label for="mc-spec">Regole speciali e Doni</label><textarea id="mc-spec" data-mcs="spec" rows="3" ${ro}>${e(p.spec || '')}</textarea></div>`;
+    return h;
+  }
+  function cambiaPng(p, el){ if (el.dataset.mcaddatt != null && el.value !== '') { p.att = p.att || []; p.att.push(el.value === 'nuova' ? {n: 'Nuovo attacco', t: 'm', rng: 'R', x: 1, y: 3, q: ''} : JSON.parse(JSON.stringify(MC.ARMI[Number(el.value)]))); return true; } return cambia(p, el); }
+  return {set, maxFer, test, attacco, ferisci, tiraDsd, scheda, schedaPng, cambia, cambiaPng, clic, setPath, d20s, d6s};
+})();
+
+</script>
+<script>
+// ===== Mutant Chronicles · Sala d'Armi =====
+{
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const rid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const S = {tab: 'schede', pg: {}, png: [], log: [], sel: '', pngSel: '', q: '', pv: '', master: false, uid: '', nome: ''};
+function toast(t){ const d = $('#stoast'); if (!d) return; d.textContent = t; d.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { d.hidden = true; }, 3500); }
+const errMsg = e => (e && e.code === 'permission-denied') ? 'Non hai il permesso di salvare qui.' : 'Non riesco a salvare: controlla la connessione.';
+let fis = false; try { fis = localStorage.getItem('mc-dadi-fisici') === '1'; } catch (_) {}
+MCUI.set({esc, toast, master: () => S.master, fisici: () => fis, mioNome: () => S.nome || 'Operatore',
+  pubblica: r => { S.log = [{t: Date.now(), e: r.e, r: r.det}, ...S.log].slice(0, 20); drawLog(); },
+  pool: (ds, mom) => { if (ds) toast((ds > 0 ? '+' : '') + ds + ' Simmetria Oscura al Master'); if (mom) toast('Slancio: ' + (mom > 0 ? '+' : '') + mom + ' (si usa al tavolo)'); }});
+const TABS = [['schede', '📋 Operatori'], ['avversari', '☠ Avversari'], ['poteri', '✨ Arti e Doni'], ['armeria', '🔫 Armeria'], ['regole', '📖 Regole in breve']];
+function draw(){
+  const r = $('#sroot'); if (!r) return; const y = scrollY;
+  r.innerHTML = `<header class="shead"><button class="vbtn sm" data-s="menu">← Menu</button><div><small>Mutant Chronicles</small><h1>Sala d'Armi</h1></div>
+    <label class="sfis"><input type="checkbox" data-s="fisici" ${fis ? 'checked' : ''}> ✋ Dadi fisici</label></header>
+    <nav class="stabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}" data-s="tab" data-k="${k}">${l}</button>`).join('')}</nav>
+    <main class="smain">${S.tab === 'schede' ? paneSchede() : S.tab === 'avversari' ? paneAvv() : S.tab === 'poteri' ? panePoteri() : S.tab === 'armeria' ? paneArmeria() : paneRegole()}</main>
+    <aside id="slog" class="slog" aria-live="polite"></aside><div id="stoast" class="stoast" hidden></div>`;
+  drawLog(); scrollTo(0, y);
+}
+function drawLog(){ const el = $('#slog'); if (!el) return; el.innerHTML = S.log.length ? `<b>Ultimi tiri</b>${S.log.slice(0, 5).map(x => `<p><span>${esc(x.e)}</span><br>${esc(x.r)}</p>`).join('')}` : ''; el.hidden = !S.log.length; }
+// ---------- schede degli operatori (le stesse del tavolo virtuale, avventura principale)
+const mie = () => Object.entries(S.pg).filter(([id, s]) => s && (S.master || id === S.uid));
+function paneSchede(){
+  const L = mie(); let id = S.sel && S.pg[S.sel] ? S.sel : S.master ? (L[0] || [])[0] : S.uid; S.sel = id || '';
+  const s = id && S.pg[id];
+  let h = `<p class="muted">La scheda è la stessa che usi al tavolo virtuale. Si salva da sola mentre scrivi.</p>`;
+  if (S.master) h += `<div class="vrow"><select data-s="sel" aria-label="Scegli la scheda">${L.map(([k, x]) => `<option value="${esc(k)}" ${k === id ? 'selected' : ''}>${esc(x.eroe || 'Senza nome')}${k.startsWith('m') ? ' (del Master)' : ''}</option>`).join('') || '<option>Nessuna scheda</option>'}</select><button class="vbtn sm" data-s="nuova">＋ Nuova scheda</button>${s ? '<button class="vbtn sm" data-s="del">🗑 Elimina</button>' : ''}</div>`;
+  if (!s) return h + (S.master ? '<p class="muted">Nessuna scheda ancora: i giocatori creano la loro, tu puoi crearne per i PNG del gruppo.</p>' : `<div class="scard"><h2>La tua scheda</h2><p>Non hai ancora un operatore. Creane uno: scegli caratteristiche, abilità, armi e armatura.</p><button class="vbtn pri" data-s="nuova">＋ Crea il mio operatore</button></div>`);
+  return h + `<div class="scard">${MCUI.scheda(s, true, {prova: true})}</div>
+    <details class="scard"><summary>💡 Come si crea un operatore</summary><ol class="sguida">
+      <li>Caratteristiche: si parte da 7 in tutte e si distribuiscono i punti di nascita, fazione e carriera (di solito tra 6 e 12; massimo 14 per i normali umani).</li>
+      <li>Abilità: Competenza da 0 a 5 e Focus da 0 a 5 (il Focus non supera la Competenza). Le abilità «avanzate» senza addestramento sono più difficili.</li>
+      <li>Ferite: si calcolano da sole da Fisico e Forza (mentali da Forza mentale); puoi correggerle se un talento le cambia.</li>
+      <li>Armi e armatura: prendile dall'armeria qui sotto o scrivile tu; l'armatura dà Assorbimento per zona.</li>
+      <li>Punti Cronaca: si parte di solito con 2; si spendono per comprare d20 o rendere un dado un 1.</li></ol>
+      <p class="muted">I valori esatti di fazioni, carriere e talenti sono nel manuale: qui puoi scriverli liberamente.</p></details>`;
+}
+// ---------- avversari: modelli generici e bestiario del Master
+function paneAvv(){
+  let h = '';
+  if (S.master) {
+    const p = S.png.find(x => x.id === S.pngSel);
+    h += `<div class="vrow"><input data-s="q" value="${esc(S.q)}" placeholder="Cerca nel bestiario…" aria-label="Cerca nel bestiario"><button class="vbtn sm" data-s="pngnew">＋ Nuovo avversario</button></div>
+      <div class="sgrid">${S.png.filter(x => !S.q || String(x.n).toLowerCase().includes(S.q.toLowerCase())).map(x => `<button class="scardb ${x.id === S.pngSel ? 'on' : ''}" data-s="pngsel" data-k="${esc(x.id)}"><b>${esc(x.n)}</b><small>${MC.CATN[x.cat || 't']}${x.att && x.att.length ? ' · ' + esc(x.att.map(a => a.n).join(', ')) : ''}</small></button>`).join('') || '<p class="muted">Il bestiario è vuoto: crea un avversario o parti da un modello.</p>'}</div>`;
+    if (p) h += `<div class="scard"><div class="vrow"><h2 style="flex:1">${esc(p.n)}</h2><button class="vbtn sm" data-s="pngprova">🎲 Prova</button><button class="vbtn sm" data-s="pngcopia">⧉ Duplica</button><button class="vbtn sm" data-s="pngdel">🗑 Elimina</button></div>${MCUI.schedaPng(p, true)}<p class="muted" style="font-size:13px">Al tavolo virtuale lo trovi nel pannello Token → Avversari → «Dal bestiario».</p></div>`;
+  }
+  h += `<h2 style="margin-top:22px">Modelli generici</h2><p class="muted">Avversari di esempio con valori nostri, da usare così o da copiare nel bestiario e cambiare con i valori del manuale.</p>
+    <div class="sgrid">${MC.PNG.map((x, i) => `<div class="scardb"><b>${esc(x.n)}</b><small>${MC.CATN[x.cat]} · ${esc((x.att || []).map(a => a.n).join(', '))}</small>${x.spec ? `<small>${esc(x.spec)}</small>` : ''}${S.master ? `<button class="vbtn sm" data-s="damod" data-k="${i}">＋ Nel bestiario</button>` : ''}</div>`).join('')}</div>
+    <h3>Categorie</h3><ul class="sul"><li><b>Truppa</b>: tira 1 d20, ha poche ferite (una sola riga), agisce spesso in gruppo. Interrompere costa ${MC.INTERR.t} Simmetria Oscura.</li><li><b>Élite</b>: avversario capace, ferite di media misura. Interrompere costa ${MC.INTERR.e}.</li><li><b>Nemesi</b>: come un personaggio, con ferite per zona, gravi e critiche. Interrompere costa ${MC.INTERR.n}.</li></ul>`;
+  return h;
+}
+// ---------- Arti della Luce e Doni oscuri
+function panePoteri(){
+  const blocco = (tit, G, nota) => `<div class="scard"><h2>${tit}</h2><p class="muted">${nota}</p>${G.map(([g, L]) => `<h3>${esc(g)}</h3><ul class="sul">${L.map(([n, d]) => `<li><b>${esc(n)}</b> — ${esc(d)}</li>`).join('')}</ul>`).join('')}</div>`;
+  return `<p class="muted">Solo nomi e una breve descrizione nostra: difficoltà, costi e effetti precisi sono nel manuale.</p>
+    ${blocco('✨ Arti della Luce', MC.ARTI, 'Le discipline dei Mistici della Fratellanza. Si usano con l\'abilità Misticismo; ogni potere ha la sua difficoltà e si potenzia con lo Slancio.')}
+    ${blocco('☠ Doni oscuri', MC.DONI, 'I poteri della Simmetria Oscura concessi dagli Apostoli ai loro eretici. Di solito si pagano con la Simmetria Oscura del Master.')}`;
+}
+// ---------- armeria
+function paneArmeria(){
+  const T = {d: 'A distanza', p: 'Pesante', m: 'Corpo a corpo', u: 'Disarmato', g: 'Granata'};
+  return `<div class="scard"><h2>Armi</h2><p class="muted">Armi generiche con valori nostri. Danni: fissi + dadi della Simmetria Oscura (☼).</p><div class="stab"><table><thead><tr><th>Arma</th><th>Tipo</th><th>Portata</th><th>Danni</th><th>Modo</th><th>Qualità</th></tr></thead><tbody>
+    ${MC.ARMI.map(w => `<tr><td>${esc(w.n)}</td><td>${T[w.t] || ''}</td><td>${esc(MC.PORTN[w.rng] || '')}</td><td>${w.x}+${w.y}☼</td><td>${esc(MC.MODI[w.mode] || '')}</td><td>${esc(w.q || '')}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="scard"><h2>Armature</h2><div class="stab"><table><thead><tr><th>Armatura</th><th>Testa</th><th>Torso</th><th>Braccia</th><th>Gambe</th></tr></thead><tbody>${MC.ARMAT.map(a => `<tr><td>${esc(a[0])}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td>${a[4]}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="scard"><h2>Qualità delle armi</h2><ul class="sul">${Object.values(MC.QN).map(q => `<li><b>${esc(q[0])}${q[1] ? ' X' : ''}</b> — ${esc(q[2])}</li>`).join('')}</ul></div>
+    <div class="scard"><h2>Modi di fuoco</h2><ul class="sul"><li><b>Semiautomatica</b>: puoi spendere 1 ricarica per +1 d20 o +1☼.</li><li><b>Raffica</b>: fino a 2 ricariche.</li><li><b>Automatica</b>: fino a 3 ricariche.</li><li><b>Sfruttare un punto debole</b>: un turno di mira per +2 d20 e +2☼ al colpo successivo.</li></ul></div>`;
+}
+function paneRegole(){
+  return `<div class="scard"><h2>La prova</h2><ul class="sul"><li>Obiettivo = Caratteristica + Competenza. Tiri 2d20: ogni dado ≤ obiettivo è 1 successo, ≤ Focus sono 2.</li><li>Difficoltà da 0 a 5: servono tanti successi quanta la difficoltà. Quelli in più sono <b>Slancio</b>.</li><li>Puoi aggiungere d20 (massimo 5 in tutto): con lo Slancio del gruppo, dando Simmetria Oscura al Master, o con un punto Cronaca (il dado vale 1).</li><li>Ogni 20 è una <b>Ripercussione</b>: al Master +2 Simmetria Oscura o una complicazione. Senza addestramento le ripercussioni arrivano già col 19.</li></ul></div>
+    <div class="scard"><h2>Lo Slancio e la Simmetria Oscura</h2><ul class="sul"><li>Lo Slancio in più si mette nella riserva del gruppo (massimo 6); a fine round se ne perde uno.</li><li>Il Master ha la riserva di <b>Simmetria Oscura</b>: la usa per gli avversari, per interrompere i turni e per le complicazioni.</li><li>Ogni volta che un personaggio compra d20 senza Slancio, il Master guadagna Simmetria Oscura.</li></ul></div>
+    <div class="scard"><h2>Il combattimento</h2><ul class="sul"><li>Agiscono prima tutti i personaggi, nell'ordine che decidono; poi gli avversari. Il Master può interrompere spendendo Simmetria Oscura (Truppa ${MC.INTERR.t}, Élite ${MC.INTERR.e}, Nemesi ${MC.INTERR.n}).</li><li>Attacco: prova di Corpo a corpo, Armi a distanza o Armi pesanti. Il bersaglio può difendersi (Schivata o Parata) pagando 1 Simmetria Oscura o Slancio: diventa una prova contrapposta.</li><li>Distanze: Contatto, Vicina, Media, Lunga, Estrema. +1 difficoltà per ogni fascia lontana dalla portata dell'arma.</li><li>Zona colpita (d20): 1-2 testa, 3-5 braccio destro, 6-8 braccio sinistro, 9-14 torso, 15-17 gamba destra, 18-20 gamba sinistra.</li></ul></div>
+    <div class="scard"><h2>Danni e ferite</h2><ul class="sul"><li>Danni = parte fissa + dadi ☼: 1 = 1, 2 = 2, 3-5 = 0, 6 = 0 con un'icona ☼ (attiva le qualità dell'arma).</li><li>Bonus ai danni: corpo a corpo da Forza, a distanza da Consapevolezza (+1☼ a 9, +2 a 10-11, +3 a 12-13, +4 a 14-15, +5 oltre).</li><li>Assorbimento: armatura della zona + copertura (leggera 2☼, pesante 4☼).</li><li>Ogni ferita segna una casella leggera della zona; finite quelle, si segnano le gravi, poi le critiche. La prima grave e ogni critica danno 1 Terrore. Finite le critiche, il personaggio muore.</li><li>Il Terrore abbassa la soglia delle Ripercussioni: 1 casella = 20, poi 19-20, 18-20…</li></ul></div>
+    <p class="muted" style="font-size:13px">Riassunto con parole nostre delle regole del sistema 2d20. Mutant Chronicles © Mutant Chronicles International; sistema 2d20 © Modiphius Entertainment. Questa app è un aiuto di gioco non ufficiale: per le regole complete serve il manuale.</p>`;
+}
+// ---------- salvataggi
+async function salva(id, s){ S.pg[id] = s; try { await S.db.doc('pg/' + id).set(JSON.parse(JSON.stringify(s))); } catch (e) { console.error(e); toast(errMsg(e)); } }
+async function salvaPng(p){ const i = S.png.findIndex(x => x.id === p.id); if (i >= 0) S.png[i] = p; else S.png.push(p); try { const c = JSON.parse(JSON.stringify(p)); await S.db.doc('png/' + p.id).set(c); } catch (e) { console.error(e); toast(errMsg(e)); } }
+const nuovaScheda = nome => ({eroe: nome || 'Nuovo operatore', a: {for: 8, fis: 8, agi: 8, cons: 8, coo: 8, int: 8, men: 8, per: 8}, sk: {}, cp: 2, cpMax: 2, rel: 3, soak: {testa: 0, torso: 0, braccia: 0, gambe: 0}, armi: [], fer: {}});
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest && ev.target.closest('[data-s],[data-mcbox],[data-mcdel],[data-mcprova]'); if (!b || !$('#sroot')) return;
+  if (b.dataset.mcbox || b.dataset.mcdel) {
+    if (S.tab === 'avversari') { const p = S.png.find(x => x.id === S.pngSel); if (p && S.master && MCUI.clic(p, b)) { await salvaPng(p); draw(); } return; }
+    const s = S.pg[S.sel]; if (!s) return; const c = JSON.parse(JSON.stringify(s)); if (MCUI.clic(c, b)) { await salva(S.sel, c); draw(); } return; }
+  if (b.dataset.mcprova) { const s = S.pg[S.sel]; if (!s) return; await MCUI.test({s, npc: false, sk: b.dataset.mcprova, chi: s.eroe || 'Operatore', lab: 'Prova', spendiCp: n => { const c = JSON.parse(JSON.stringify(S.pg[S.sel])); c.cp = Math.max(0, (Number(c.cp) || 0) - n); salva(S.sel, c); draw(); }}); return; }
+  const v = b.dataset.s, k = b.dataset.k; if (!v || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
+  if (v === 'menu') { try { sessionStorage.removeItem('tavolo-ed'); } catch (_) {} location.hash = ''; location.reload(); return; }
+  if (v === 'tab') { S.tab = k; draw(); scrollTo(0, 0); return; }
+  if (v === 'nuova') { const id = S.master ? rid('m') : S.uid; if (!S.master && S.pg[id]) return; await salva(id, nuovaScheda(S.master ? '' : S.nome)); S.sel = id; draw(); return; }
+  if (v === 'del' && S.master && S.sel) { if (!confirm('Eliminare la scheda «' + (S.pg[S.sel].eroe || '') + '»?')) return; try { await S.db.doc('pg/' + S.sel).delete(); delete S.pg[S.sel]; S.sel = ''; draw(); } catch (e) { toast(errMsg(e)); } return; }
+  if (!S.master) return;
+  if (v === 'pngsel') { S.pngSel = S.pngSel === k ? '' : k; draw(); return; }
+  if (v === 'pngnew') { const p = {id: rid('p'), n: 'Nuovo avversario', cat: 't', a: {for: 8, fis: 8, agi: 8, cons: 8, coo: 8, int: 8, men: 8, per: 8}, f: {comb: [1, 0]}, soak: {testa: 0, torso: 0, braccia: 0, gambe: 0}, att: []}; await salvaPng(p); S.pngSel = p.id; draw(); return; }
+  if (v === 'damod') { const p = {...JSON.parse(JSON.stringify(MC.PNG[Number(k)])), id: rid('p')}; await salvaPng(p); S.pngSel = p.id; toast('Aggiunto al bestiario: ' + p.n); draw(); return; }
+  if (v === 'pngcopia') { const o = S.png.find(x => x.id === S.pngSel); if (!o) return; const p = {...JSON.parse(JSON.stringify(o)), id: rid('p'), n: o.n + ' (copia)'}; await salvaPng(p); S.pngSel = p.id; draw(); return; }
+  if (v === 'pngdel') { const o = S.png.find(x => x.id === S.pngSel); if (!o || !confirm('Eliminare «' + o.n + '» dal bestiario?')) return; try { await S.db.doc('png/' + o.id).delete(); S.png = S.png.filter(x => x.id !== o.id); S.pngSel = ''; draw(); } catch (e) { toast(errMsg(e)); } return; }
+  if (v === 'pngprova') { const o = S.png.find(x => x.id === S.pngSel); if (o) await MCUI.test({s: o, npc: true, sk: 'osserv', chi: o.n, lab: 'Prova'}); return; }
+});
+let tSave = null;
+document.addEventListener('input', ev => { const el = ev.target; if (el && el.dataset && el.dataset.s === 'q') { S.q = el.value; clearTimeout(tSave); tSave = setTimeout(() => { draw(); const q = document.querySelector('[data-s="q"]'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 250); } });
+document.addEventListener('change', async ev => {
+  const el = ev.target; if (!el || !$('#sroot')) return;
+  if (el.dataset.s === 'fisici') { fis = el.checked; try { localStorage.setItem('mc-dadi-fisici', fis ? '1' : '0'); } catch (_) {} return; }
+  if (el.dataset.s === 'sel') { S.sel = el.value; draw(); return; }
+  if (!(el.dataset.mcs || el.dataset.mcarm != null || el.dataset.mcaddarma != null || el.dataset.mcaddatt != null)) return;
+  if (S.tab === 'avversari') { const p = S.png.find(x => x.id === S.pngSel); if (p && S.master && MCUI.cambiaPng(p, el)) { await salvaPng(p); if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.dataset.mcs === 'n') draw(); } return; }
+  const s = S.pg[S.sel]; if (!s || !(S.master || S.sel === S.uid)) return; const c = JSON.parse(JSON.stringify(s));
+  if (MCUI.cambia(c, el)) { await salva(S.sel, c); if (el.tagName === 'SELECT' || el.type === 'checkbox' || /^a\.|^sk\./.test(el.dataset.mcs || '')) draw(); }
+});
+(async () => {
+  try { const [db, u] = await Promise.all([claude.use('db'), claude.use('user')]); S.db = db; S.master = !!(u && (u.isOwner() || u.canEdit())); S.uid = await u.id(); try { const me = await u.me(); S.nome = (me && me.name) || ''; } catch (_) {} } catch (e) { console.error(e); }
+  if (!S.db) { $('#sroot').innerHTML = '<p style="padding:20px">La Sala d\'Armi non riesce a collegarsi ai dati. Ricarica la pagina.</p>'; return; }
+  draw();
+  const busy = () => { const a = document.activeElement; return a && $('#sroot').contains(a) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName) && a.dataset.s !== 'fisici'; };
+  if (S.master) S.db.collection('pg').onSnapshot(s => { S.pg = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if (!busy()) draw(); }, e => console.error(e));
+  else S.db.doc('pg/' + S.uid).onSnapshot(d => { if (d.exists) S.pg[S.uid] = d.data(); else delete S.pg[S.uid]; if (!busy()) draw(); }, e => console.error(e));
+  if (S.master) S.db.collection('png').onSnapshot(s => { S.png = s.docs.map(d => ({...d.data(), id: d.id})).sort((a, b) => String(a.n).localeCompare(String(b.n))); if (!busy() && S.tab === 'avversari') draw(); }, e => console.error(e));
+})();
+}
+
+</script>
+</body>
+</html>
